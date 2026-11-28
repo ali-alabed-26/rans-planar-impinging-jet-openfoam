@@ -285,6 +285,21 @@
 \end{frame}
 
 % A4: wall boundary conditions per wall treatment
+\begin{frame}[t]{Mesh Design: First-Cell Height}
+  \small\vspace{0.3cm}
+  Design for the worst case: the peak wall shear (DNS $C_{f,\max}=0.0275$)
+  \begin{align*}
+    u_\tau &= U_b\sqrt{C_{f,\max}/2}\approx0.117\,U_b,\\
+    \Delta y_1 &= \frac{y^+\nu}{u_\tau}=\frac{1\cdot(1/5700)}{0.117}\approx0.0015\,B \qquad (y^+=1),\\
+    \Delta y_1\sum_{i=0}^{N-1}q^i &= \frac{H}{2}=B \;\Rightarrow\; q\approx1.065\ (N=60),\qquad \text{expansion } q^{N-1}\approx41.8.
+  \end{align*}
+  \begin{itemize}
+    \item Same $\Delta y_1$ along the whole wall; elsewhere $u_\tau$ is lower $\Rightarrow y^+<1$
+    \item $x$: uniform $\Delta x=0.025B$ in the slit, growing by $1.009$ per cell to the outlets
+    \item Checked after the run with the computed $y^+$ \todo{plot}
+  \end{itemize}
+\end{frame}
+
 \begin{frame}[t]{Wall Boundary Conditions}
   \centering\vspace{1cm}
   \figplaceholder[11][4]{Table: $\langle u_\alpha\rangle$, $p$, $k$, $\varepsilon$, $\omega$, $\nu_t$ at the walls\\

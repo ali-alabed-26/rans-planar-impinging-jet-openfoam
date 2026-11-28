@@ -52,3 +52,9 @@ Slide numbers refer to the frame numbers shown on the slides.
   - Stagnation: linear ν_t gives P_k = 4ν_t a² ≥ 0 → k overproduced (check k at x/B ≈ 0–1 vs DNS; SST limiter effect).
   - Wall functions: u* = C_μ^{1/4}k^{1/2} ≠ 0 where τ_w = 0 → wrong C_f near stagnation.
   - In 2-D every EVM gives ⟨w′²⟩ = ⅔k → no anisotropy; DNS and EB-RSM show it.
+
+## Mesh and y⁺ (+ appendix "Mesh Design")
+- First cell sized for the worst case: DNS C_f,max → u_τ = U_b√(C_f,max/2) ≈ 0.117 → Δy₁ = ν/u_τ ≈ 0.0015B for y⁺ = 1.
+- Δy₁ is the same along the wall; u_τ is lower everywhere else → y⁺ < 1 there (even lower in the top-wall recirculation).
+- Caveat: uses the DNS C_f; a model that over-predicts C_f can push y⁺ slightly above 1 → checked a posteriori (yPlus).
+- Knobs in blockMesh: cell count N + expansion ratio (last/first cell); growth per cell q = 1.065 in y, 1.009 in x (keep q ≲ 1.1–1.2).
