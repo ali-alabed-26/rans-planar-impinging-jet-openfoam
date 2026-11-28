@@ -76,7 +76,7 @@ boundary
             (7 15 11 3)         // x = + 40
         );
     }
-    upperWall                   // confinement wall, either side of the slit
+    topWall                   // confinement wall, either side of the slit
     {
         type wall;
         faces
@@ -85,7 +85,7 @@ boundary
             (6 14 15 7)
         );
     }
-    lowerWall                   // impingement wall
+    bottomWall                   // impingement wall
     {
         type wall;
         faces

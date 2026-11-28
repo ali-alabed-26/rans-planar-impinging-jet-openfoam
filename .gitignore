@@ -25,3 +25,4 @@ log.*
 __pycache__/
 source_pages/
 *-blx.bib
+Simulations/Scripts/Inlet_Profiles/boundaryData/

@@ -22,21 +22,24 @@ boundaryField
 {
     inlet
     {
-        type            fixedValue;
-        value           uniform (10 0 0);
+        type            timeVaryingMappedFixedValue;  // DNS profile from constant/boundaryData/inlet 
+        offset          (0 0 0);
+        setAverage      off;
     }
 
     outlet
     {
-        type            zeroGradient;
+        type            inletOutlet;        // outflow boundary condition with no reverse flow 
+        inletValue      uniform (0 0 0);
+        value           uniform (0 0 0); 
     }
 
-    upperWall
+    topWall
     {
         type            noSlip;
     }
 
-    lowerWall
+    bottomWall
     {
         type            noSlip;
     }

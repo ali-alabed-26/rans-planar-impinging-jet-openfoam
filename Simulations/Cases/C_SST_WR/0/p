@@ -28,15 +28,15 @@ boundaryField
     outlet
     {
         type            fixedValue;
-        value           uniform 0;
+        value           uniform 0;  // p_out = 0
     }
 
-    upperWall
+    topWall
     {
         type            zeroGradient;
     }
 
-    lowerWall
+    bottomWall
     {
         type            zeroGradient;
     }

@@ -16,31 +16,34 @@ FoamFile
 
 dimensions      [0 2 -2 0 0 0 0];
 
-internalField   uniform 0.375;
+internalField   uniform 0.01;
 
 boundaryField
 {
     inlet
     {
-        type            fixedValue;
-        value           uniform 0.375;
+        type            timeVaryingMappedFixedValue;   // DNS profile, constant/boundaryData/inlet
+        offset          0;
+        setAverage      off;
     }
 
     outlet
     {
-        type            zeroGradient;
+        type            inletOutlet;        // outflow boundary condition with no reverse flow 
+        inletValue      uniform 0.01;
+        value           uniform 0.01;
     }
 
-    upperWall
+    topWall
     {
         type            kqRWallFunction;
-        value           uniform 0.375;
+        value           uniform  1e-10;     // k_wall = 0 at the resolved wall 
     }
 
-    lowerWall
+    bottomWall
     {
         type            kqRWallFunction;
-        value           uniform 0.375;
+        value           uniform  1e-10;     // k_wall = 0 at the resolved wall 
     }
 
     frontAndBack

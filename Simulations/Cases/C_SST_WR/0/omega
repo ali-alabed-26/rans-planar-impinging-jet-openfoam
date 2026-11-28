@@ -16,31 +16,34 @@ FoamFile
 
 dimensions      [0 0 -1 0 0 0 0];
 
-internalField   uniform 440.15;
+internalField   uniform 5;
 
 boundaryField
 {
     inlet
     {
-        type            fixedValue;
-        value           $internalField;
+        type            timeVaryingMappedFixedValue;   // DNS profile, constant/boundaryData/inlet
+        offset          0;
+        setAverage      off;
     }
 
     outlet
     {
-        type            zeroGradient;
+        type            inletOutlet;
+        inletValue      uniform 5;
+        value           uniform 5;
     }
 
-    upperWall
+    topWall
     {
         type            omegaWallFunction;
-        value           $internalField;
+        value           uniform 5;
     }
 
-    lowerWall
+    bottomWall
     {
         type            omegaWallFunction;
-        value           $internalField;
+        value           uniform 5; 
     }
 
     frontAndBack

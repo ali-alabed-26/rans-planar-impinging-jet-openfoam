@@ -32,13 +32,13 @@ boundaryField
         value           uniform 0;
     }
 
-    upperWall
+    topWall
     {
         type            nutkWallFunction;
         value           uniform 0;
     }
 
-    lowerWall
+    bottomWall
     {
         type            nutkWallFunction;
         value           uniform 0;
