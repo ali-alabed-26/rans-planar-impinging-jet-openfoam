@@ -1,0 +1,295 @@
+% =====================================================================
+%  MECH 600 -- Computational Turbulence -- Course Project talk (10 min)
+%  RANS predictions of wall shear in a confined planar impinging jet
+%  Build:  latexmk -pdf CFD_Presentation_Ali_and_Anthony.tex
+% =====================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{beamersetup}
+\usepackage{booktabs}
+\usepackage{array}
+
+\addbibresource{literature.bib}
+
+\title{\textbf{Which RANS Model Should We Use for an Impinging Jet?}}
+\subtitle{Wall Shear in a Confined Planar Slot Jet\\[2pt]
+  {\small Course Project -- MECH 600 Computational Turbulence}}
+\author{Ali I. Al Abed \and Anthony Côté}
+\institute{Department of Mechanical Engineering}
+\date{30 Nov 2026} % TODO confirm slot
+\titlegraphic{\vspace{-0.25cm}\includegraphics[height=1cm]{logoMcGill.pdf}}
+
+% ---------- Project macros ----------
+% Grey placeholder: \figplaceholder[width][height]{text}
+\NewDocumentCommand{\figplaceholder}{O{7} O{3.6} m}{%
+  \begin{tikzpicture}
+    \draw[gray!40, fill=gray!8, line width=0.8pt] (0,0) rectangle (#1,#2);
+    \node[gray!70, align=center, font=\small, text width={(#1-0.6)*1cm}] at ({#1/2},{#2/2}) {#3};
+  \end{tikzpicture}}
+
+% One punch statement per slide.
+\newcommand{\punch}[1]{%
+  \begin{tcolorbox}[before skip=4pt,after skip=0pt,top=1.2mm,bottom=1.2mm,halign=center]
+    \small #1
+  \end{tcolorbox}}
+
+% Colored takeaway box (closing slide).
+\newcommand{\takeaway}[3]{%
+  \begin{tcolorbox}[colback=#1!8,colframe=#1!8,left=3mm,right=3mm,top=1.5mm,bottom=1.5mm,
+      before skip=0pt,after skip=0pt,halign=flush left]
+    {\footnotesize\bfseries\color{#1!80!black}#2\par}\vspace{5pt}
+    #3
+  \end{tcolorbox}}
+
+% Compute footnote, bottom-left: \runinfo{text}
+\newcommand{\runinfo}[1]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west,font=\tiny,text=black!50,inner sep=0pt]
+      at ([xshift=8mm,yshift=2.5mm]current page.south west) {#1};
+  \end{tikzpicture}}
+% Machine used for every run (fill wall times per slide).
+\newcommand{\machine}{Intel i9-12900K (8P+8E cores), 125\,GB RAM, OpenFOAM v2412}
+
+% Visible TODO marker for draft content.
+\newcommand{\todo}[1]{{\color{red!70!black}\scriptsize[TODO: #1]}}
+
+\begin{document}
+
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+% ---------- New opening slides (placeholders) ----------
+% Slide 1a: applications
+\begin{frame}[t]{Impinging Jets in Engineering}
+  \centering\vspace{0.4cm}
+  \input{figures/schematics/case_schematic}\\[2pt]
+  {\tiny\color{black!55}Normalized mean velocity profiles $\langle u_x\rangle/U_b$ (slit: $-\langle u_y\rangle/U_b$) from DNS of a turbulent planar impinging jet \parencite{duponcheel2021}.\par}
+  \vspace{0.6cm}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \textbf{Why use them:} very high, localized heat transfer and wall shear where the jet hits.\\[6pt]
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.3cm}@{}}
+    \textbf{Cooling} & \textbf{Materials processing} & \textbf{Surface treatment}\\
+    \midrule
+    Gas-turbine blades & Glass tempering & Air knives (coating wiping)\\
+    Liquid-metal reactors & Steel strip cooling & Drying (paper, textiles)\\
+    Electronics & & Cleaning\\
+  \end{tabular}
+\end{frame}
+
+% Slide 1b: same figure, flow features -> modelling challenge
+\begin{frame}[t]{Impinging Jet: Stagnation, Wall Jet and Recirculation}
+  \centering\vspace{0.4cm}
+  \input{figures/schematics/case_schematic}\\[2pt]
+  {\tiny\color{black!55}Normalized mean velocity profiles $\langle u_x\rangle/U_b$ (slit: $-\langle u_y\rangle/U_b$) from DNS of a turbulent planar impinging jet \parencite{duponcheel2021}.\par}
+  \vspace{0.6cm}
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}c>{\raggedright\arraybackslash}p{6.2cm}@{}}
+    \textbf{Flow feature} && \textbf{Modelling challenge}\\
+    \midrule
+    Stagnation region: jet decelerates onto the wall; thinnest boundary layer
+      & $\rightarrow$ & Irrotational normal strain: linear eddy viscosity overproduces $k$\\
+    Thin, fast wall jet: strong wall shear
+      & $\rightarrow$ & No equilibrium log layer for wall functions\\
+    Confinement: recirculation
+      & $\rightarrow$ & Reattachment length is model-sensitive\\
+  \end{tabular}
+\end{frame}
+
+\begin{frame}[t]{Computational Domain}
+  \centering\vspace{0.25cm}
+  \input{figures/schematics/computational_domain}\\[2pt]
+  \vspace{0.2cm}
+  \footnotesize
+  \setlength{\tabcolsep}{8pt}
+  \renewcommand{\arraystretch}{1.1}
+  \begin{tabular}{@{}lll@{}}
+    & \textbf{DNS} & \textbf{RANS}\\
+    \midrule
+    $Re_B=U_bB/\nu$ & 5700 & 5700\\
+    Domain $L\times H$ & $80B\times2B$ & $80B\times2B$\\
+    Spanwise & periodic, $W=\pi B$ & 2-D mean flow\\
+    Inlet & instantaneous velocity from & $\langle u_y\rangle$, $k$, $\nu_t$ profiles from\\
+          & channel DNS, $Re_\tau=181.5$ & the same channel DNS\\
+    Walls & no slip, resolved & no slip; wall functions or resolved\\
+    Outflow & convective outflow & $p=0$, zero gradient for $\langle u_\alpha\rangle$\\
+  \end{tabular}\\[2pt]
+  {\tiny\color{black!55}DNS: \textcite{duponcheel2021}.\par}
+\end{frame}
+
+% Slide 4: model matrix and quantities of interest
+\begin{frame}[t]{What We Compare}
+  \centering\vspace{0.4cm}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.25}
+      \begin{tabular}{@{}clll@{}}
+        \textbf{Run} & \textbf{Model} & \textbf{Wall treatment} & \textbf{Changed}\\
+        \midrule
+        A & $k$--$\varepsilon$ & wall functions & baseline\\
+        B & SST $k$--$\omega$  & wall functions & model: $\omega$ near wall, limiters\\
+        C & SST $k$--$\omega$  & wall-resolved  & wall treatment\\
+        D & EB-RSM             & wall-resolved  & $\nu_t\to R_{\alpha\beta}$\\
+      \end{tabular}
+      \\[0.7cm]
+      \begin{tabular}{@{}lc@{}}
+        \textbf{Quantity of interest} & \textbf{DNS}\\
+        \midrule
+        Peak skin friction $C_{f,\max}$ & 0.0275\\
+        Its location $x/B$ & 0.87\\
+        $C_f(x)$ along the wall & $0<x/B<20$\\
+        Profiles $\langle u_x\rangle$, $k$, $R_{\alpha\beta}$ & $x/B=1,\dots,9$\\
+        Upper-wall reattachment $x_R/B$ & $\approx10$\\
+      \end{tabular}\\[4pt]
+      {\tiny\color{black!55}\textcite{duponcheel2021}; \textcite{duponcheel2020data}.\par}
+\end{frame}
+
+\begin{frame}[t]{Mesh and $y^+$}
+\end{frame}
+
+\begin{frame}[t]{Convergence: Residuals and Quantity of Interest}
+\end{frame}
+
+\begin{frame}[t]{Grid Independence}
+\end{frame}
+
+\begin{frame}[t]{Results: Point Quantities}
+  \centering\vspace{0.6cm}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}clcccccc@{}}
+    & & \multicolumn{2}{c}{\textbf{Peak skin friction}} & \multicolumn{2}{c}{\textbf{Peak location}} & \multicolumn{2}{c}{\textbf{Reattachment}}\\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+    \textbf{Run} & \textbf{Model}
+      & $C_{f,\max}$ & error & $x/B$ & $\Delta x/B$ & $x_R/B$ & error\\
+    \midrule
+    DNS & -- & 0.0275 & -- & 0.87 & -- & $\approx10$ & --\\
+    \midrule
+    A & $k$--$\varepsilon$, WF & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    B & SST, WF & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    C & SST, WR & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    D & EB-RSM, WR & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+  \end{tabular}\\[4pt]
+  {\tiny\color{black!55}WF: wall functions; WR: wall-resolved. Error relative to DNS; $\Delta x/B$: shift of the peak from DNS; $x_R$: upper-wall reattachment. DNS: \textcite{duponcheel2021}.\par}
+\end{frame}
+
+\begin{frame}[t]{Results: Skin Friction Along the Wall}
+  \centering\vspace{0.4cm}
+  \figplaceholder[11][5]{$C_f(x)$ on the impingement wall, $0<x/B<20$\\
+    DNS (symbols) and runs A--D (lines)}\\[4pt]
+  {\tiny\color{black!55}DNS: \textcite{duponcheel2021}.\par}
+\end{frame}
+
+\begin{frame}[t]{Results: Velocity and Turbulence Profiles}
+  \centering\vspace{0.4cm}
+  \figplaceholder[11.5][5.2]{Profiles across the channel at $x/B=1,3,5,7,9$\\
+    rows: $\langle u_x\rangle/U_b$, $k/U_b^2$, $R_{\alpha\beta}/U_b^2$\\
+    DNS (symbols) and runs A--D (lines)}\\[4pt]
+  {\tiny\color{black!55}DNS: \textcite{duponcheel2021}; \textcite{duponcheel2020data}.\par}
+\end{frame}
+
+\begin{frame}[t]{Results: Instantaneous vs.\ Mean Flow}
+  \centering\scriptsize\vspace{0.3cm}
+  \includegraphics[width=0.72\textwidth]{figures/literature/duponcheel2021_fig9_instantaneous_umag.png}\\[4pt]
+  \figplaceholder[9.2][1.9]{RANS, best model: mean $|\langle\mathbf{u}\rangle|/U_b$, same axes and colour scale}\\[3pt]
+  Velocity magnitude in the $x$--$y$ plane, $|x|<8B$. Top: DNS, instantaneous $|\mathbf{u}|/U_b$ \parencite{duponcheel2021}. Bottom: RANS, mean $|\langle\mathbf{u}\rangle|/U_b$.\\[4pt]
+  \punch{RANS solves only the mean flow: all the eddies above are carried by the model through $R_{\alpha\beta}$.}
+\end{frame}
+
+\begin{frame}[t]{Conclusions}
+  \small\vspace{0.4cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \textbf{Recommendation}
+      \begin{itemize}
+        \item Use \todo{run}
+        \item $C_{f,\max}$ within \todo{x}\% of DNS
+        \item Cost: \todo{x}$\times$ run A
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \textbf{Turbulence}
+      \begin{itemize}
+        \item Stagnation: linear $\nu_t$ overproduces $k$
+        \item Wall functions break where $\tau_w=0$
+        \item Eddy viscosity: no normal-stress anisotropy
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vfill
+  \punch{\todo{one-sentence recommendation}}
+\end{frame}
+
+% =====================================================================
+% Appendix
+% =====================================================================
+\appendix
+\begin{frame}[plain,noframenumbering]
+  \centering\vspace*{\fill}
+  {\usebeamerfont{title}\bfseries Appendix\par}
+  \vspace*{\fill}
+\end{frame}
+
+% A1: inlet conditions from the channel DNS (wall units -> U_b scaling)
+\begin{frame}[t]{Inlet Conditions from the Channel DNS}
+  \centering\vspace{1cm}
+  \figplaceholder[11][4]{Conversion from wall units to inlet profiles:\\
+    $u_\tau/U_b=Re_\tau/(Re_B/2)$, \;$\langle u_y\rangle=-U^+u_\tau$, \;$k=k^+u_\tau^2$\\
+    $\varepsilon$ or $\omega$}
+\end{frame}
+
+% A2: mapping the DNS inlet profile onto our inlet faces
+\begin{frame}[t]{Interpolating the Inlet Profile onto the Mesh}
+  \centering\vspace{1cm}
+  \figplaceholder[11][4]{DNS half-profile (64 points) mirrored to the full slit,\\
+    interpolated to our inlet face centres for each mesh;\\
+    check: bulk velocity $=U_b$ on every mesh}
+\end{frame}
+
+% A3: epsilon / omega at the inlet from the DNS eddy viscosity (no free length scale)
+\begin{frame}[t]{Inlet $\varepsilon$ or $\omega$ from the DNS Eddy Viscosity}
+  \small
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      Eddy viscosity from its definition, using DNS shear stress and gradient:
+      \[
+        \nu_t=\frac{-\langle u'_xu'_y\rangle}{\mathrm{d}\langle u_x\rangle/\mathrm{d}y}
+        \quad\Longrightarrow\quad
+        \frac{\nu_t}{\nu}=\frac{-\langle u'_xu'_y\rangle^+}{\mathrm{d}U^+/\mathrm{d}y^+}
+      \]
+      {\footnotesize Both columns are in the channel DNS file (channel coordinates).}
+      \vspace{0.2cm}
+
+      Invert each model's own $\nu_t$ definition:
+      \[
+        \text{SST: }\;\omega=\frac{k}{\nu_t},
+        \qquad
+        k\text{--}\varepsilon:\;\varepsilon=C_\mu\frac{k^2}{\nu_t},\;\; C_\mu=0.09
+      \]
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{itemize}
+        \item No free length scale: $k$, $\nu_t$ and hence $\varepsilon$ or $\omega$ all come from the DNS.
+        \item The inlet $\nu_t$ reproduces the DNS shear stress exactly.
+        \item Check: $-\langle u'_xu'_y\rangle^++\mathrm{d}U^+/\mathrm{d}y^+=1-y^+/Re_\tau$ within $0.3\%$.
+        \item $\nu_t/\nu$: 0 at the wall, $\approx16$ at mid-height, $\approx12$ at the centreline (finite).
+        \item $\varepsilon$ here is model-consistent, not the DNS dissipation (not provided).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.2cm}
+  \centering
+  \figplaceholder[11][2.2]{Plot: DNS $\nu_t/\nu$, $k$, and resulting $\varepsilon$, $\omega$ across the slit}
+\end{frame}
+
+% A4: wall boundary conditions per wall treatment
+\begin{frame}[t]{Wall Boundary Conditions}
+  \centering\vspace{1cm}
+  \figplaceholder[11][4]{Table: $\langle u_\alpha\rangle$, $p$, $k$, $\varepsilon$, $\omega$, $\nu_t$ at the walls\\
+    for wall functions ($30\lesssim y^+\lesssim300$) vs.\ wall-resolved ($y^+\lesssim1$);\\
+    log-law assumptions; caveat: $u^*=C_\mu^{1/4}k^{1/2}\neq0$ at stagnation where $\tau_w=0$}
+\end{frame}
+
+\end{document}
