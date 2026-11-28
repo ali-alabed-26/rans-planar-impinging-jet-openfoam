@@ -17,7 +17,7 @@ Data_sets/
 *.synctex.gz
 processor*/
 postProcessing/
-constant/polyMesh/
+**/constant/polyMesh/
 [1-9]*/
 0.[0-9]*/
 log.*
