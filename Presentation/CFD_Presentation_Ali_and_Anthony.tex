@@ -126,8 +126,8 @@
     $Re_B=U_bB/\nu$ & 5700 & 5700\\
     Domain $L\times H$ & $80B\times2B$ & $80B\times2B$\\
     Spanwise & periodic, $W=\pi B$ & 2-D mean flow\\
-    Inlet & instantaneous velocity from & $\langle u_y\rangle$, $k$, $\nu_t$ profiles from\\
-          & channel DNS, $Re_\tau=181.5$ & the same channel DNS\\
+    Inlet & instantaneous velocity from & $\langle u_y\rangle$, $k$, $\varepsilon$ profiles from\\
+          & channel DNS, $Re_\tau=181.5$ & channel DNS (same; $\varepsilon$: \textcite{lee2015})\\
     Walls & no slip, resolved & no slip; wall functions or resolved\\
     Outflow & convective outflow & $p=0$, zero gradient for $\langle u_\alpha\rangle$\\
   \end{tabular}\\[2pt]
@@ -173,7 +173,7 @@
     \midrule
     A & $k$--$\varepsilon$, WF & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
     B & SST, WF                & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    C & SST, WR                & 76\,800 cells & 0.49 & 0.8\,\% & 4.3\,\%\\
+    C & SST, WR                & 76\,800 cells & 0.49 & 1.0\,\% & $\pm1\,\%$ (osc.)\\
     D & EB-RSM, WR             & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
   \end{tabular}\\[6pt]
   {\scriptsize\color{black!60}Three meshes per model, each 1.5 times finer; GCI: mesh uncertainty on the adopted mesh. Details per model in the appendix.\par}
@@ -195,7 +195,7 @@
     \midrule
     A & $k$--$\varepsilon$, WF & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
     B & SST, WF & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    C & SST, WR & $0.0264\pm0.0002$ & $-4\,\%$ & 0.858 & $15.5\pm0.7$ & $+55\,\%$\\
+    C & SST, WR & $0.0265\pm0.0003$ & $-4\,\%$ & 0.853 & $15.4\pm0.15$ & $+54\,\%$\\
     D & EB-RSM, WR & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
   \end{tabular}\\[4pt]
   \vspace{4pt}
@@ -278,19 +278,16 @@
       \(u_\tau=\dfrac{Re_\tau\,\nu}{B/2}\approx0.0637\,U_b\)
     \item \textbf{Directly from the DNS:}
       \(\langle u_y\rangle=-U^+u_\tau\) \;(jet flows in $-y$), \qquad \(k=k^+u_\tau^2\)
-    \item \textbf{Second turbulence variable}, $\omega$ or $\varepsilon$, derived in two steps:
+    \item \textbf{Second turbulence variable}, $\varepsilon$ or $\omega$, from the measured dissipation:
       \begin{list}{}{\setlength{\leftmargin}{2.4em}\setlength{\labelwidth}{1.8em}\setlength{\itemsep}{3pt}}
-        \item[(a)] \emph{Eddy viscosity of the DNS.} Boussinesq,
-          \(-\langle u'_\alpha u'_\beta\rangle=2\nu_tS_{\alpha\beta}-\tfrac23k\,\delta_{\alpha\beta}\);
-          in the channel only \(S_{xy}=\tfrac12\,\mathrm{d}U/\mathrm{d}y\neq0\):
+        \item[(a)] \emph{Dissipation from the channel DNS} \parencite{lee2015}, $Re_\tau=182$,
+          interpolated in $y^+$ onto our DNS points:
           \[
-            -\langle u'v'\rangle=\nu_t\frac{\mathrm{d}U}{\mathrm{d}y}
-            \quad\Rightarrow\quad
-            \frac{\nu_t}{\nu}=\frac{-\langle u'v'\rangle^+}{\mathrm{d}U^+/\mathrm{d}y^+}
+            \varepsilon=\varepsilon^+\,\frac{u_\tau^4}{\nu}
           \]
-        \item[(b)] \emph{Each model's own $\nu_t$, inverted:}
-          \(\omega=\dfrac{k}{\nu_t}\), \qquad \(\varepsilon=C_\mu\dfrac{k^2}{\nu_t}\), \quad with \(C_\mu=0.09\)
+        \item[(b)] \emph{SST:} \(\omega=\dfrac{\varepsilon}{\beta^*k}\), \quad with \(\beta^*=0.09\)
       \end{list}
+      {\scriptsize\color{black!60}The alternative, $\varepsilon=C_\mu k^2/\nu_t$ from the DNS eddy viscosity, is $\approx10\times$ too large near the wall.\par}
     \item \textbf{Full slit:} the DNS file covers only half the channel (wall to centre).
       The profiles are mirrored about the slit centre to cover $-B/2<x<B/2$,
       then $\langle u_y\rangle$ is rescaled so its average over the slit is exactly $U_b$.
@@ -347,7 +344,7 @@
     \midrule
     A & $k$--$\varepsilon$, WF & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
     B & SST, WF                & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    C & SST, WR                & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    C & SST, WR                & 1150 & $2.6\times10^{-5}$ ($p$) & 0.02\,\%\\
     D & EB-RSM, WR             & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
   \end{tabular}
 \end{frame}
@@ -435,16 +432,16 @@
   \begin{tabular}{@{}lrcccccr@{}}
     \textbf{Mesh} & \textbf{Cells} & $y^+_{\max}$ & $C_{f,\max}$ & $x_{\text{peak}}/B$ & $x_R/B$ & \textbf{Iter.} & \textbf{Time}\\
     \midrule
-    Coarse & 34\,160  & 0.73 & 0.02629 & 0.857 & 15.29 & 5000 & 25\,s\\
-    \textbf{Medium} & \textbf{76\,800} & \textbf{0.49} & \textbf{0.02638} & \textbf{0.858} & \textbf{15.46} & \textbf{1188} & \textbf{23\,s}\\
-    Fine   & 172\,800 & 0.33 & 0.02644 & 0.858 & 15.24 & 2182 & 110\,s\\
+    Coarse & 34\,160  & 0.73 & 0.02640 & 0.852 & 15.07 & 530 & 6\,s\\
+    \textbf{Medium} & \textbf{76\,800} & \textbf{0.49} & \textbf{0.02650} & \textbf{0.853} & \textbf{15.36} & \textbf{1150} & \textbf{22\,s}\\
+    Fine   & 172\,800 & 0.33 & 0.02657 & 0.854 & 15.10 & 2216 & 118\,s\\
     \midrule
-    Extrapolated (Richardson) & -- & -- & 0.02655 & 0.869 & 14.55 & -- & --\\
-    Observed order $p$ & -- & -- & 1.04 & 0.19 & 0.67 & -- & --\\
-    GCI, medium (adopted) & -- & -- & 0.8\,\% & 1.6\,\% & 4.3\,\% & -- & --\\
+    Extrapolated (Richardson) & -- & -- & 0.02671 & 0.856 & -- & -- & --\\
+    Observed order $p$ & -- & -- & 0.93 & 0.85 & osc. & -- & --\\
+    GCI, medium (adopted) & -- & -- & 1.0\,\% & 0.3\,\% & $\pm1\,\%$ & -- & --\\
   \end{tabular}\\
   \vspace{6pt}
-  {\scriptsize\color{black!60}Extrapolated: estimate for an infinitely fine mesh.\quad Observed order $p$: how fast the result converges.\\ GCI: mesh uncertainty of the adopted mesh.\par}
+  {\scriptsize\color{black!60}Extrapolated: estimate for an infinitely fine mesh.\quad Observed order $p$: how fast the result converges.\\ GCI: mesh uncertainty of the adopted mesh. $x_R$ converges oscillatorily (medium above coarse and fine):\\ no Richardson extrapolation; uncertainty = half the spread of the three meshes \parencite{celik2008}.\par}
   \runinfo{\machine}
 \end{frame}
 
