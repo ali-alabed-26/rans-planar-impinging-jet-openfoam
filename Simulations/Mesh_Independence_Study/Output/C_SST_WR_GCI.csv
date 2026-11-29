@@ -1,0 +1,4 @@
+quantity,f_fine,f_medium,f_coarse,p,f_extrapolated,GCI_fine_percent,GCI_medium_percent,type
+Cf_max,0.0264376,0.0263778,0.0262869,1.04,0.0265521,0.542,0.826,monotonic
+x_peak,0.858378,0.857587,0.856736,0.185,0.8685,1.47,1.59,monotonic
+x_R,15.2396,15.4569,15.2916,0.674,14.5484,5.67,4.26,oscillatory

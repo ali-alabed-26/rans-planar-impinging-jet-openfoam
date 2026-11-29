@@ -44,6 +44,14 @@ end=$(date +%s)
 
 echo "-> joining results"; reconstructPar > log.reconstructPar 2>&1
 
+# sample the converged fields for comparison with the DNS:
+#   grad(U)      velocity gradient (to build R_ab = 2/3 k d_ab - 2 nu_t S_ab in Python)
+#   sampleLines  profiles at x/B = 1..9      -> postProcessing/sampleLines/
+#   sampleWalls  wall shear stress, both walls -> postProcessing/sampleWalls/
+echo "-> sampling (lines x/B = 1..9, walls)"
+postProcess -latestTime -func 'grad(U)'                    > log.gradU  2>&1
+postProcess -latestTime -funcs '(sampleLines sampleWalls)' > log.sample 2>&1
+
 # one line per run for the cost table
 cells=$(awk '/cells:/{print $2; exit}' log.checkMesh)
 # one line per run for the cost table

@@ -7,6 +7,7 @@
 \usepackage{beamersetup}
 \usepackage{booktabs}
 \usepackage{array}
+\newcommand{\makecell}[1]{\begin{tabular}[b]{@{}c@{}}#1\end{tabular}}   % two-line table header
 
 \addbibresource{literature.bib}
 
@@ -47,10 +48,19 @@
       at ([xshift=8mm,yshift=2.5mm]current page.south west) {#1};
   \end{tikzpicture}}
 % Machine used for every run (fill wall times per slide).
-\newcommand{\machine}{Intel i9-12900K (8P+8E cores), 125\,GB RAM, OpenFOAM v2412}
+\newcommand{\machine}{8 cores, Intel i9-12900K, 125\,GB RAM, OpenFOAM v2412}
 
 % Visible TODO marker for draft content.
 \newcommand{\todo}[1]{{\color{red!70!black}\scriptsize[TODO: #1]}}
+
+\usetikzlibrary{tikzmark,fit}
+
+% Overlay helper for TikZ: \begin{scope}[visible on=<2->] ... (beamer)
+\tikzset{invisible/.style={opacity=0,text opacity=0},
+  visible on/.style={alt={#1{}{invisible}}},
+  alt/.code args={<#1>#2#3}{\alt<#1>{\pgfkeysalso{#2}}{\pgfkeysalso{#3}}},
+  slitpart/.style={}, jetpart/.style={}, stationpart/.style={}, recpart/.style={},  % case schematic parts
+  inpart/.style={}, outpart/.style={}}    % domain figure parts (build-up on the domain slide)
 
 \begin{document}
 
@@ -62,12 +72,15 @@
 % Slide 1a: applications
 \begin{frame}[t]{Impinging Jets in Engineering}
   \centering\vspace{0.4cm}
-  \input{figures/schematics/case_schematic}\\[2pt]
-  {\tiny\color{black!55}Normalized mean velocity profiles $\langle u_x\rangle/U_b$ (slit: $-\langle u_y\rangle/U_b$) from DNS of a turbulent planar impinging jet \parencite{duponcheel2021}.\par}
+  {\tikzset{stationpart/.style={visible on=<2->}, recpart/.style={visible on=<3->}}%
+   \input{figures/schematics/case_schematic}}\\[2pt]
+  {\scriptsize\color{black!55}\only<1>{A turbulent jet leaves a slot and impinges on a wall.}%
+   \only<2->{Mean velocity profiles $\langle u_x\rangle/U_b$ (slit: $-\langle u_y\rangle/U_b$), DNS of a turbulent planar impinging jet \parencite{duponcheel2021}.}\par}
   \vspace{0.6cm}
   \footnotesize
   \setlength{\tabcolsep}{4pt}
   \renewcommand{\arraystretch}{1.15}
+  \visible<4->{%
   \textbf{Why use them:} very high, localized heat transfer and wall shear where the jet hits.\\[6pt]
   \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.3cm}@{}}
     \textbf{Cooling} & \textbf{Materials processing} & \textbf{Surface treatment}\\
@@ -75,14 +88,14 @@
     Gas-turbine blades & Glass tempering & Air knives (coating wiping)\\
     Liquid-metal reactors & Steel strip cooling & Drying (paper, textiles)\\
     Electronics & & Cleaning\\
-  \end{tabular}
+  \end{tabular}}
 \end{frame}
 
 % Slide 1b: same figure, flow features -> modelling challenge
 \begin{frame}[t]{Impinging Jet: Stagnation, Wall Jet and Recirculation}
   \centering\vspace{0.4cm}
   \input{figures/schematics/case_schematic}\\[2pt]
-  {\tiny\color{black!55}Normalized mean velocity profiles $\langle u_x\rangle/U_b$ (slit: $-\langle u_y\rangle/U_b$) from DNS of a turbulent planar impinging jet \parencite{duponcheel2021}.\par}
+  {\scriptsize\color{black!55}Mean velocity profiles $\langle u_x\rangle/U_b$ (slit: $-\langle u_y\rangle/U_b$), DNS of a turbulent planar impinging jet \parencite{duponcheel2021}.\par}
   \vspace{0.6cm}
   \footnotesize
   \setlength{\tabcolsep}{4pt}
@@ -101,7 +114,8 @@
 
 \begin{frame}[t]{Computational Domain}
   \centering\vspace{0.25cm}
-  \input{figures/schematics/computational_domain}\\[2pt]
+  {\tikzset{inpart/.style={visible on=<2->}, outpart/.style={visible on=<3->}}%
+   \input{figures/schematics/computational_domain}}\\[2pt]
   \vspace{0.2cm}
   \footnotesize
   \setlength{\tabcolsep}{8pt}
@@ -121,11 +135,14 @@
 \end{frame}
 
 % Slide 4: model matrix and quantities of interest
-\begin{frame}[t]{What We Compare}
-  \centering\vspace{0.4cm}
-  \footnotesize
-  \renewcommand{\arraystretch}{1.25}
-      \begin{tabular}{@{}clll@{}}
+\begin{frame}[t]{What We Compare and How We Converge}
+  \vspace{0.3cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \footnotesize
+      \renewcommand{\arraystretch}{1.3}
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}cll>{\raggedright\arraybackslash}p{2.3cm}@{}}
         \textbf{Run} & \textbf{Model} & \textbf{Wall treatment} & \textbf{Changed}\\
         \midrule
         A & $k$--$\varepsilon$ & wall functions & baseline\\
@@ -133,61 +150,80 @@
         C & SST $k$--$\omega$  & wall-resolved  & wall treatment\\
         D & EB-RSM             & wall-resolved  & $\nu_t\to R_{\alpha\beta}$\\
       \end{tabular}
-      \\[0.7cm]
-      \begin{tabular}{@{}lc@{}}
-        \textbf{Quantity of interest} & \textbf{DNS}\\
-        \midrule
-        Peak skin friction $C_{f,\max}$ & 0.0275\\
-        Its location $x/B$ & 0.87\\
-        $C_f(x)$ along the wall & $0<x/B<20$\\
-        Profiles $\langle u_x\rangle$, $k$, $R_{\alpha\beta}$ & $x/B=1,\dots,9$\\
-        Upper-wall reattachment $x_R/B$ & $\approx10$\\
-      \end{tabular}\\[4pt]
-      {\tiny\color{black!55}\textcite{duponcheel2021}; \textcite{duponcheel2020data}.\par}
-\end{frame}
-
-\begin{frame}[t]{Mesh and $y^+$}
-\end{frame}
-
-\begin{frame}[t]{Convergence: Residuals and Quantity of Interest}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \visible<2->{%
+      \centering
+      \figplaceholder[5.8][2.5]{Residuals of $p$, $\langle u_x\rangle$, $\langle u_y\rangle$, $k$, $\omega$\\ vs.\ iteration, one representative run}\\[4pt]
+      \figplaceholder[5.8][2.5]{$C_{f,\max}$ vs.\ iteration (same run)}\\[4pt]
+      {\scriptsize Same criteria for every run: residuals below $2\cdot10^{-5}$ ($p$: $5\cdot10^{-5}$) and $C_{f,\max}$ steady. All runs: appendix.\par}}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \begin{frame}[t]{Grid Independence}
+  \centering\vspace{0.5cm}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}llrccc@{}}
+    & & & & \multicolumn{2}{c}{\textbf{Mesh uncertainty (GCI)}}\\
+    \cmidrule(l){5-6}
+    \textbf{Run} & \textbf{Model} & \textbf{Adopted mesh} & $y^+_{\max}$
+      & \makecell{Peak skin friction\\ $C_{f,\max}$} & \makecell{Reattachment length\\ $x_R$ (upper wall)}\\
+    \midrule
+    A & $k$--$\varepsilon$, WF & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    B & SST, WF                & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    C & SST, WR                & 76\,800 cells & 0.49 & 0.8\,\% & 4.3\,\%\\
+    D & EB-RSM, WR             & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+  \end{tabular}\\[6pt]
+  {\scriptsize\color{black!60}Three meshes per model, each 1.5 times finer; GCI: mesh uncertainty on the adopted mesh. Details per model in the appendix.\par}
+  \vfill
+  \punch{Mesh uncertainty is small: differences from the DNS come from the models, not the meshes.}
 \end{frame}
 
 \begin{frame}[t]{Results: Point Quantities}
   \centering\vspace{0.6cm}
   \footnotesize
   \renewcommand{\arraystretch}{1.3}
-  \begin{tabular}{@{}clcccccc@{}}
-    & & \multicolumn{2}{c}{\textbf{Peak skin friction}} & \multicolumn{2}{c}{\textbf{Peak location}} & \multicolumn{2}{c}{\textbf{Reattachment}}\\
-    \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+  \begin{tabular}{@{}clccccc@{}}
+    & & \multicolumn{2}{c}{\textbf{Peak skin friction}} & \textbf{Peak location} & \multicolumn{2}{c}{\textbf{Upper-wall reattachment}}\\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-5}\cmidrule(l){6-7}
     \textbf{Run} & \textbf{Model}
-      & $C_{f,\max}$ & error & $x/B$ & $\Delta x/B$ & $x_R/B$ & error\\
+      & $C_{f,\max}$ & error & $x_{\text{peak}}/B$ & $x_R/B$ & error\\
     \midrule
-    DNS & -- & 0.0275 & -- & 0.87 & -- & $\approx10$ & --\\
+    DNS & -- & 0.0276 & -- & 0.868 & $\approx10$ & --\\
     \midrule
-    A & $k$--$\varepsilon$, WF & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    B & SST, WF & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    C & SST, WR & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    D & EB-RSM, WR & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    A & $k$--$\varepsilon$, WF & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    B & SST, WF & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    C & SST, WR & $0.0264\pm0.0002$ & $-4\,\%$ & 0.858 & $15.5\pm0.7$ & $+55\,\%$\\
+    D & EB-RSM, WR & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
   \end{tabular}\\[4pt]
-  {\tiny\color{black!55}WF: wall functions; WR: wall-resolved. Error relative to DNS; $\Delta x/B$: shift of the peak from DNS; $x_R$: upper-wall reattachment. DNS: \textcite{duponcheel2021}.\par}
+  \vspace{4pt}
+  {\scriptsize\color{black!60}WF: wall functions; WR: wall-resolved. Errors are relative to the DNS.\\
+  $\pm$: mesh uncertainty (GCI) on the adopted mesh. DNS: \textcite{duponcheel2021}; $x_R$ from the paper text.\par}
 \end{frame}
 
 \begin{frame}[t]{Results: Skin Friction Along the Wall}
   \centering\vspace{0.4cm}
-  \figplaceholder[11][5]{$C_f(x)$ on the impingement wall, $0<x/B<20$\\
-    DNS (symbols) and runs A--D (lines)}\\[4pt]
+  \figplaceholder[11][5]{One panel: $C_f=\tau_w/(\tfrac12\rho U_b^2)$ along the impingement wall, $0<x/B<20$\\
+    DNS (symbols) and runs A--D (lines), built up one run per click}\\[4pt]
   {\tiny\color{black!55}DNS: \textcite{duponcheel2021}.\par}
 \end{frame}
 
 \begin{frame}[t]{Results: Velocity and Turbulence Profiles}
   \centering\vspace{0.4cm}
-  \figplaceholder[11.5][5.2]{Profiles across the channel at $x/B=1,3,5,7,9$\\
-    rows: $\langle u_x\rangle/U_b$, $k/U_b^2$, $R_{\alpha\beta}/U_b^2$\\
-    DNS (symbols) and runs A--D (lines)}\\[4pt]
+  \figplaceholder[11.5][5.2]{$3\times3$ panels: columns $x/B=1,5,9$; $y/B$ vertical\\
+    rows: $\langle u_x\rangle/U_b$, $10^2k/U_b^2$, $-10^2\langle u'v'\rangle/U_b^2$\\
+    DNS (symbols) and runs A--D (lines), built up one run per click}\\[4pt]
   {\tiny\color{black!55}DNS: \textcite{duponcheel2021}; \textcite{duponcheel2020data}.\par}
+\end{frame}
+
+\begin{frame}[t]{Results: Reynolds-Stress Anisotropy}
+  \centering\vspace{0.4cm}
+  \figplaceholder[11.5][5.2]{$3\times3$ panels: columns $x/B=1,5,9$; $y/B$ vertical, shared $x$-axis\\
+    rows: $\langle u'u'\rangle/k$, $\langle v'v'\rangle/k$, $\langle w'w'\rangle/k$\\
+    isotropic $=2/3$; DNS (symbols) and runs A--D (lines)}\\[4pt]
+  {\scriptsize\color{black!60}DNS: \textcite{duponcheel2021}; \textcite{duponcheel2020data}.\par}
 \end{frame}
 
 \begin{frame}[t]{Results: Instantaneous vs.\ Mean Flow}
@@ -233,78 +269,203 @@
 \end{frame}
 
 % A1: inlet conditions from the channel DNS (wall units -> U_b scaling)
-\begin{frame}[t]{Inlet Conditions from the Channel DNS}
-  \centering\vspace{1cm}
-  \figplaceholder[11][4]{Conversion from wall units to inlet profiles:\\
-    $u_\tau/U_b=Re_\tau/(Re_B/2)$, \;$\langle u_y\rangle=-U^+u_\tau$, \;$k=k^+u_\tau^2$\\
-    $\varepsilon$ or $\omega$}
+\begin{frame}[t]{Inlet Profiles from the Channel DNS}
+  \small\vspace{0.1cm}
+  \textbf{Inlet boundary values required:} $\langle u_y\rangle$, $k$, and $\omega$ or $\varepsilon$.\\
+  \textbf{Given:} channel DNS, half channel in wall units ($+$), $Re_\tau=u_\tau(B/2)/\nu=181.5$.
+  \begin{enumerate}\setlength{\itemsep}{5pt}
+    \item \textbf{Velocity scale:}
+      \(u_\tau=\dfrac{Re_\tau\,\nu}{B/2}\approx0.0637\,U_b\)
+    \item \textbf{Directly from the DNS:}
+      \(\langle u_y\rangle=-U^+u_\tau\) \;(jet flows in $-y$), \qquad \(k=k^+u_\tau^2\)
+    \item \textbf{Second turbulence variable}, $\omega$ or $\varepsilon$, derived in two steps:
+      \begin{list}{}{\setlength{\leftmargin}{2.4em}\setlength{\labelwidth}{1.8em}\setlength{\itemsep}{3pt}}
+        \item[(a)] \emph{Eddy viscosity of the DNS.} Boussinesq,
+          \(-\langle u'_\alpha u'_\beta\rangle=2\nu_tS_{\alpha\beta}-\tfrac23k\,\delta_{\alpha\beta}\);
+          in the channel only \(S_{xy}=\tfrac12\,\mathrm{d}U/\mathrm{d}y\neq0\):
+          \[
+            -\langle u'v'\rangle=\nu_t\frac{\mathrm{d}U}{\mathrm{d}y}
+            \quad\Rightarrow\quad
+            \frac{\nu_t}{\nu}=\frac{-\langle u'v'\rangle^+}{\mathrm{d}U^+/\mathrm{d}y^+}
+          \]
+        \item[(b)] \emph{Each model's own $\nu_t$, inverted:}
+          \(\omega=\dfrac{k}{\nu_t}\), \qquad \(\varepsilon=C_\mu\dfrac{k^2}{\nu_t}\), \quad with \(C_\mu=0.09\)
+      \end{list}
+    \item \textbf{Full slit:} the DNS file covers only half the channel (wall to centre).
+      The profiles are mirrored about the slit centre to cover $-B/2<x<B/2$,
+      then $\langle u_y\rangle$ is rescaled so its average over the slit is exactly $U_b$.
+  \end{enumerate}
 \end{frame}
 
 % A2: mapping the DNS inlet profile onto our inlet faces
 \begin{frame}[t]{Interpolating the Inlet Profile onto the Mesh}
-  \centering\vspace{1cm}
-  \figplaceholder[11][4]{DNS half-profile (64 points) mirrored to the full slit,\\
-    interpolated to our inlet face centres for each mesh;\\
-    check: bulk velocity $=U_b$ on every mesh}
+  \small\vspace{0.1cm}
+  \textbf{Given:} the inlet profiles $\langle u_y\rangle$, $k$, $\omega$, $\varepsilon$ at 128 points across the slit (previous slide).\\
+  \textbf{Required:} their values on the inlet faces of each mesh.
+  \begin{enumerate}\setlength{\itemsep}{6pt}
+    \item \textbf{Store the profiles} as OpenFOAM boundary data, in the case folder:\\[3pt]
+      {\footnotesize
+      \begin{tikzpicture}[font=\ttfamily\footnotesize,
+          dir/.style={anchor=west,inner sep=1pt},
+          note/.style={anchor=west,font=\sffamily\scriptsize,text=black!60}]
+        \node[dir] (c)   at (0,0)       {constant/boundaryData/inlet/};
+        \node[dir] (pt)  at (0.5,-0.45) {points};
+        \node[dir] (t0)  at (0.5,-0.9)  {0/};
+        \node[dir] (f)   at (1.0,-1.35) {U\quad k\quad omega\quad epsilon};
+        \draw[black!50] (0.3,-0.15) |- (pt.west);
+        \draw[black!50] (0.3,-0.45) |- (t0.west);
+        \draw[black!50] (0.8,-1.05) |- (f.west);
+        \node[note] at (5.3,0)     {\texttt{inlet}: the patch name in the mesh};
+        \node[note] at (5.3,-0.45) {the $(x,y,z)$ positions of the 128 points};
+        \node[note] at (5.3,-0.9)  {\texttt{0}: valid from time 0 (steady run)};
+        \node[note] at (5.3,-1.35) {one value per point, same order as \texttt{points}};
+      \end{tikzpicture}}
+    \item \textbf{Interpolate onto the faces:} the inlet boundary condition \texttt{timeVaryingMappedFixedValue}
+      interpolates the stored points onto whatever inlet faces the mesh has.
+    \item \textbf{Reuse:} the same files serve every mesh (coarse, medium, fine) and every model.
+  \end{enumerate}
+  \vspace{4pt}
+  {\scriptsize\color{black!60}The interpolation needs points spread over a plane, not along a single line: each point is stored at two spanwise positions, $z=0$ and $z=0.1B$.\par}
 \end{frame}
 
 % A3: epsilon / omega at the inlet from the DNS eddy viscosity (no free length scale)
-\begin{frame}[t]{Inlet $\varepsilon$ or $\omega$ from the DNS Eddy Viscosity}
-  \small
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.54\textwidth}
-      Eddy viscosity from its definition, using DNS shear stress and gradient:
-      \[
-        \nu_t=\frac{-\langle u'_xu'_y\rangle}{\mathrm{d}\langle u_x\rangle/\mathrm{d}y}
-        \quad\Longrightarrow\quad
-        \frac{\nu_t}{\nu}=\frac{-\langle u'_xu'_y\rangle^+}{\mathrm{d}U^+/\mathrm{d}y^+}
-      \]
-      {\footnotesize Both columns are in the channel DNS file (channel coordinates).}
-      \vspace{0.2cm}
-
-      Invert each model's own $\nu_t$ definition:
-      \[
-        \text{SST: }\;\omega=\frac{k}{\nu_t},
-        \qquad
-        k\text{--}\varepsilon:\;\varepsilon=C_\mu\frac{k^2}{\nu_t},\;\; C_\mu=0.09
-      \]
-    \end{column}
-    \begin{column}{0.44\textwidth}
-      \begin{itemize}
-        \item No free length scale: $k$, $\nu_t$ and hence $\varepsilon$ or $\omega$ all come from the DNS.
-        \item The inlet $\nu_t$ reproduces the DNS shear stress exactly.
-        \item Check: $-\langle u'_xu'_y\rangle^++\mathrm{d}U^+/\mathrm{d}y^+=1-y^+/Re_\tau$ within $0.3\%$.
-        \item $\nu_t/\nu$: 0 at the wall, $\approx16$ at mid-height, $\approx12$ at the centreline (finite).
-        \item $\varepsilon$ here is model-consistent, not the DNS dissipation (not provided).
-      \end{itemize}
-    \end{column}
-  \end{columns}
-  \vspace{0.2cm}
-  \centering
-  \figplaceholder[11][2.2]{Plot: DNS $\nu_t/\nu$, $k$, and resulting $\varepsilon$, $\omega$ across the slit}
-\end{frame}
 
 % A4: wall boundary conditions per wall treatment
-\begin{frame}[t]{Mesh Design: First-Cell Height}
-  \small\vspace{0.3cm}
-  Design for the worst case: the peak wall shear (DNS $C_{f,\max}=0.0275$)
-  \begin{align*}
-    u_\tau &= U_b\sqrt{C_{f,\max}/2}\approx0.117\,U_b,\\
-    \Delta y_1 &= \frac{y^+\nu}{u_\tau}=\frac{1\cdot(1/5700)}{0.117}\approx0.0015\,B \qquad (y^+=1),\\
-    \Delta y_1\sum_{i=0}^{N-1}q^i &= \frac{H}{2}=B \;\Rightarrow\; q\approx1.065\ (N=60),\qquad \text{expansion } q^{N-1}\approx41.8.
-  \end{align*}
-  \begin{itemize}
-    \item Same $\Delta y_1$ along the whole wall; elsewhere $u_\tau$ is lower $\Rightarrow y^+<1$
-    \item $x$: uniform $\Delta x=0.025B$ in the slit, growing by $1.009$ per cell to the outlets
-    \item Checked after the run with the computed $y^+$ \todo{plot}
-  \end{itemize}
-\end{frame}
-
 \begin{frame}[t]{Wall Boundary Conditions}
   \centering\vspace{1cm}
   \figplaceholder[11][4]{Table: $\langle u_\alpha\rangle$, $p$, $k$, $\varepsilon$, $\omega$, $\nu_t$ at the walls\\
     for wall functions ($30\lesssim y^+\lesssim300$) vs.\ wall-resolved ($y^+\lesssim1$);\\
     log-law assumptions; caveat: $u^*=C_\mu^{1/4}k^{1/2}\neq0$ at stagnation where $\tau_w=0$}
+\end{frame}
+
+\begin{frame}[t]{Convergence of All Runs}
+  \centering\vspace{0.5cm}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}llccc@{}}
+    \textbf{Run} & \textbf{Model} & \textbf{Iterations} & \textbf{Largest final residual} & $C_{f,\max}$ \textbf{change, last 500 iterations}\\
+    \midrule
+    A & $k$--$\varepsilon$, WF & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    B & SST, WF                & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    C & SST, WR                & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    D & EB-RSM, WR             & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+  \end{tabular}
+\end{frame}
+
+\begin{frame}[t]{Mesh Design: Wall-Function Runs (A, B)}
+  \small\vspace{0.3cm}
+  \textbf{Goal:} first cell in the log layer, $30\lesssim y^+\lesssim300$.
+\end{frame}
+
+\begin{frame}[t]{Mesh Study A: $k$--$\varepsilon$, Wall Functions}
+  \centering\vspace{0.3cm}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  Three meshes, each 1.5 times finer than the previous one in $x$ and $y$ (same ratio of largest to smallest cell).\\ Target: $30\lesssim y^+\lesssim300$.\\[6pt]
+  \begin{tabular}{@{}lrcccccr@{}}
+    \textbf{Mesh} & \textbf{Cells} & $y^+_{\max}$ & $C_{f,\max}$ & $x_{\text{peak}}/B$ & $x_R/B$ & \textbf{Iter.} & \textbf{Time}\\
+    \midrule
+    Coarse & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    Medium & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    Fine   & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    \midrule
+    Extrapolated (Richardson) & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
+    Observed order $p$ & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
+    GCI, adopted & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
+  \end{tabular}\\
+  \vspace{6pt}
+  {\scriptsize\color{black!60}Extrapolated: estimate for an infinitely fine mesh.\quad Observed order $p$: how fast the result converges.\\ GCI: mesh uncertainty of the adopted mesh.\par}
+\end{frame}
+
+\begin{frame}[t]{Mesh Study B: SST, Wall Functions}
+  \centering\vspace{0.3cm}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  Three meshes, each 1.5 times finer than the previous one in $x$ and $y$ (same ratio of largest to smallest cell).\\ Target: $30\lesssim y^+\lesssim300$.\\[6pt]
+  \begin{tabular}{@{}lrcccccr@{}}
+    \textbf{Mesh} & \textbf{Cells} & $y^+_{\max}$ & $C_{f,\max}$ & $x_{\text{peak}}/B$ & $x_R/B$ & \textbf{Iter.} & \textbf{Time}\\
+    \midrule
+    Coarse & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    Medium & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    Fine   & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    \midrule
+    Extrapolated (Richardson) & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
+    Observed order $p$ & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
+    GCI, adopted & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
+  \end{tabular}\\
+  \vspace{6pt}
+  {\scriptsize\color{black!60}Extrapolated: estimate for an infinitely fine mesh.\quad Observed order $p$: how fast the result converges.\\ GCI: mesh uncertainty of the adopted mesh.\par}
+\end{frame}
+
+\begin{frame}[t]{Mesh Design: Wall-Resolved Runs (C, D)}
+  \small\vspace{0.3cm}
+  \begin{enumerate}\setlength{\itemsep}{6pt}
+    \item \textbf{Goal:} $y^+\lesssim1$ along both walls (first cell in the viscous sublayer).
+    \item \textbf{Design for the worst case:} if it holds there, it holds everywhere.
+    \item \textbf{Worst case:} for the same $\Delta y_1$, $y^+=u_\tau\Delta y_1/\nu$ grows with $u_\tau$ $\Rightarrow$ largest wall shear stress (DNS peak).
+    \item \textbf{First cell:}
+      \vspace{0.9cm}
+      {\large\[
+        \Delta y_1=\frac{\tikzmarknode{yp}{y^+}\;\;\cdot\;\;\tikzmarknode{nu}{\nu}}{\tikzmarknode{ut}{u_\tau}}\approx0.0015\,B
+      \]}
+      \vspace{0.9cm}
+      \begin{tikzpicture}[remember picture,overlay,>={Stealth[length=1.6mm]},
+          note/.style={font=\footnotesize,align=left,text=red!70!black},
+          hug/.style={draw=red!70!black,rounded corners=2pt,inner sep=1.5pt,line width=0.5pt}]
+        \node[hug,fit=(yp)] (Byp) {};
+        \node[hug,fit=(nu)] (Bnu) {};
+        \node[hug,fit=(ut)] (But) {};
+        \node[note,anchor=east] (Typ) at ([xshift=-1.6cm,yshift=0.55cm]Byp.north west) {target: $y^+=1$};
+        \node[note,anchor=west] (Tnu) at ([xshift=1.6cm,yshift=0.55cm]Bnu.north east) {$\nu=\dfrac{U_bB}{Re_B}=\dfrac{1\cdot1}{5700}$};
+        \node[note,anchor=west] (Tut) at ([xshift=0.9cm,yshift=-0.5cm]But.south east)
+             {DNS: $|\tau_w|_{\max}\,/\,(\tfrac12\rho U_b^2)=0.0275$\\[2pt] $\Rightarrow\;u_\tau=\sqrt{|\tau_w|_{\max}/\rho}=\sqrt{\tfrac12\cdot0.0275}\;U_b\approx0.117\,U_b$};
+        \draw[->,red!70!black] (Typ.east) to[out=0,in=150] (Byp.north west);
+        \draw[->,red!70!black] (Tnu.west) to[out=180,in=30] (Bnu.north east);
+        \draw[->,red!70!black] (Tut.west) to[out=180,in=-30] (But.south east);
+      \end{tikzpicture}
+    \item \textbf{Rest of the mesh:} 60 cells per half-height, growing by $1.065$ per cell.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}[t]{Mesh Study C: SST, Wall-Resolved}
+  \centering\vspace{0.3cm}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  Three meshes, each 1.5 times finer than the previous one in $x$ and $y$ (same ratio of largest to smallest cell).\\ Target: $y^+\lesssim1$.\\[6pt]
+  \begin{tabular}{@{}lrcccccr@{}}
+    \textbf{Mesh} & \textbf{Cells} & $y^+_{\max}$ & $C_{f,\max}$ & $x_{\text{peak}}/B$ & $x_R/B$ & \textbf{Iter.} & \textbf{Time}\\
+    \midrule
+    Coarse & 34\,160  & 0.73 & 0.02629 & 0.857 & 15.29 & 5000 & 25\,s\\
+    \textbf{Medium} & \textbf{76\,800} & \textbf{0.49} & \textbf{0.02638} & \textbf{0.858} & \textbf{15.46} & \textbf{1188} & \textbf{23\,s}\\
+    Fine   & 172\,800 & 0.33 & 0.02644 & 0.858 & 15.24 & 2182 & 110\,s\\
+    \midrule
+    Extrapolated (Richardson) & -- & -- & 0.02655 & 0.869 & 14.55 & -- & --\\
+    Observed order $p$ & -- & -- & 1.04 & 0.19 & 0.67 & -- & --\\
+    GCI, medium (adopted) & -- & -- & 0.8\,\% & 1.6\,\% & 4.3\,\% & -- & --\\
+  \end{tabular}\\
+  \vspace{6pt}
+  {\scriptsize\color{black!60}Extrapolated: estimate for an infinitely fine mesh.\quad Observed order $p$: how fast the result converges.\\ GCI: mesh uncertainty of the adopted mesh.\par}
+  \runinfo{\machine}
+\end{frame}
+
+\begin{frame}[t]{Mesh Study D: EB-RSM, Wall-Resolved}
+  \centering\vspace{0.3cm}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  Three meshes, each 1.5 times finer than the previous one in $x$ and $y$ (same ratio of largest to smallest cell).\\ Target: $y^+\lesssim1$.\\[6pt]
+  \begin{tabular}{@{}lrcccccr@{}}
+    \textbf{Mesh} & \textbf{Cells} & $y^+_{\max}$ & $C_{f,\max}$ & $x_{\text{peak}}/B$ & $x_R/B$ & \textbf{Iter.} & \textbf{Time}\\
+    \midrule
+    Coarse & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    Medium & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    Fine   & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    \midrule
+    Extrapolated (Richardson) & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
+    Observed order $p$ & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
+    GCI, adopted & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
+  \end{tabular}\\
+  \vspace{6pt}
+  {\scriptsize\color{black!60}Extrapolated: estimate for an infinitely fine mesh.\quad Observed order $p$: how fast the result converges.\\ GCI: mesh uncertainty of the adopted mesh.\par}
 \end{frame}
 
 \end{document}

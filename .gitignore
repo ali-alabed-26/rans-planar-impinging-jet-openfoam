@@ -26,3 +26,6 @@ __pycache__/
 source_pages/
 *-blx.bib
 Simulations/Scripts/Inlet_Profiles/boundaryData/
+# keep the copied samples (their time folders, e.g. 1188/) in the post-processing data
+!Simulations/Post_Processing/Data/**/
+!Simulations/Mesh_Independence_Study/Data/**/
