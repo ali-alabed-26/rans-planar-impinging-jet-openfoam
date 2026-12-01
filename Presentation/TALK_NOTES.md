@@ -1,6 +1,6 @@
 # CFD project talk — working notes
 
-Build: `latexmk -pdf CFD_Presentation_Ali_and_Anthony.tex` (in this folder).
+Build: `latexmk -pdf CFD_Project_AlAbed_Cote.tex` (in this folder).
 Files: `slides_main.tex` (talk), `slides_appendix.tex`, `figures/{schematics,literature,results}`.
 Macros: `\figplaceholder[w][h]{text}`, `\punch{...}`, `\runinfo{...}` (compute footnote), `\machine`, `\todo{...}` (red; must be zero before the talk).
 
