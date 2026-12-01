@@ -8,10 +8,18 @@ Slide numbers refer to the frame numbers shown on the slides.
 - Why used: very high, localized heat transfer and wall shear where the jet hits. Thin boundary layer at stagnation.
 - The DNS paper's motivation: liquid-metal cooling of Gen-IV reactors (SESAME project).
 - Profiles in the figure are real DNS data (to scale), not sketches.
+- Storyline (2026-12-01): the three flow features (stagnation, wall jet, recirculation) run through the whole talk as the physics thread: introduced on slide 1b, each results slide answers one, conclusions return to them.
+- Why high wall shear: the jet must stop and turn; stagnation pressure pushes the fluid out along the wall, it re-accelerates to ~U_b → thin accelerating boundary layer → steep ∂u/∂y. DNS C_f,max 0.0275 at x/B ≈ 0.87 vs ~0.008 for the incoming channel (Re_τ = 181.5): ~3.4×. τ_w = 0 on the axis (flow stopped); peak just beside it.
+- Why high heat transfer: fresh (cold) jet fluid is delivered straight to the wall; the thermal layer at stagnation is as thin as it gets and does not grow → steep temperature gradient. Subtle: heat transfer peaks at/near stagnation where τ_w = 0 → not shear-driven there; downstream in the wall jet heat transfer and shear follow each other (Reynolds analogy). DNS wall heat flux available (Wall_flux_Pr1.txt) if we want to show it.
+- Recirculation: the wall jet entrains fluid from above; the top plate (slot wall) confines the space so the entrained fluid can't be replaced from outside → it flows back under the top wall → closed bubble, reattaches at x_R ≈ 10B (DNS). Size set by the shear layer between wall jet and bubble (more turbulent → more mixing → closes sooner).
+- Applications are NOT split by feature: every application has all three at once (a blade has a stagnation hot spot, a wall jet and recirculation). Applications table stays by type (cooling / materials / surface treatment); the features are the physics thread (slide 1b and results).
+- One line: "The jet turns sharply at the wall: a thin, accelerating boundary layer gives high wall shear, and fresh jet fluid at the wall gives high heat transfer."
 
 ## 2 · Stagnation, Wall Jet and Recirculation
 - Stagnation: plane strain U = ax, V = −ay → S = diag(a, −a), Ω = 0. Irrotational normal strain, no shear.
-  - Exact P_k = a(⟨v′²⟩ − ⟨u′²⟩) can be either sign; linear EVM gives 2ν_t S_αβS_αβ = 4ν_t a² ≥ 0 → overproduces k (Lecture 8b, slides 7–8).
+  - Exact P_k = a(⟨v′²⟩ − ⟨u′²⟩) can be either sign; linear EVM gives 2ν_t S_αβS_αβ = 4ν_t a² ≥ 0 → can only add k (Lecture 8b, slides 7–8).
+  - DO NOT claim over-production (textbook expectation, not what we see): no DNS on the axis, and at the closest DNS point (x/B = 1, y/B < 0.3) EVERY model under-predicts k: DNS 0.0165 | A k-ε 0.0145 (−12 %) | D 0.0131 (−21 %) | B 0.0081 | C 0.0084 (≈ −50 %).
+  - What we can say: squeezed, not sheared → models calibrated on shear flows disagree on how much k is made there (k-ε ~3× SST on the axis); that k is carried into the wall jet and sets how fast the shear layer becomes turbulent → x_R. k-ε's always-positive production ends up helping it downstream (shortest x_R).
   - τ_w = 0 at stagnation; C_f peaks at x/B = 0.87.
 - Wall jet: no equilibrium log layer → wall functions are stretched here.
 - Confinement: recirculation under the top wall, reattachment x_R ≈ 10B; sensitive to the model.
@@ -104,3 +112,30 @@ Slide numbers refer to the frame numbers shown on the slides.
 - Careful wording: no DNS data on the stagnation axis (profiles start at x/B = 1), so say "k-ε makes ~3× the stagnation k of SST", not "k-ε is wrong there". At x/B = 3-7 its k is actually close to the DNS.
 - k-ε gets x_R right (-9 %) but C_f,max still -56 % (wall functions): one good number does not make a model right.
 - Spoken line: "Reattachment is controlled by how fast the shear layer becomes turbulent."
+
+## Results along x: turbulence build-up → jet speed (2026-12-01, preview Simulations/Post_Processing/Figures/along_x_preview.png)
+- Three panels vs x/B = 1..9, one number per station: (1) |−⟨u′v′⟩|/k at the shear-stress peak, (2) peak k across the channel, (3) peak ⟨u_x⟩ (wall-jet speed).
+- Why −⟨u′v′⟩ is "the mixing": above the jet's velocity peak, eddies moving up (v′ > 0) carry fast fluid up (u′ > 0 at the new height), eddies moving down carry slow fluid down → u′ and v′ correlated → ⟨u′v′⟩ ≠ 0 = net transport of streamwise momentum out of the fast jet into the slow fluid above. Appears as the Reynolds shear stress in the mean-momentum equation (−∂⟨u′v′⟩/∂y), so it is what slows the jet. Spoken line: "−⟨u′v′⟩ is how turbulence carries momentum out of the fast jet into the slow fluid above it."
+- Tied to k: the same eddies carry the energy; in a shear layer |⟨u′v′⟩| ≈ 0.3 k (all runs and the DNS from x/B ≈ 5). DNS and k–ε go above (≈0.37–0.43) in the early shear layer x/B = 2–4; SST and RSM stay ≈0.31–0.33.
+- DO NOT claim panel 1 proves the SST limiter: RSM (no limiter) also sits at ≈0.31. The limiter stays a likely explanation for SST's slow build-up (switch-off test not run).
+- Panel 2: every model builds k too late; k–ε fastest (overshoots at x/B ≈ 5), RSM next, SST slowest (never reaches the DNS peak).
+- Panel 3: up to x/B ≈ 3 the wall-resolved runs (C, D) match the DNS peak speed (they resolve the thin near-wall peak; WF runs with a 0.2B first cell start low, ~1.05 vs 1.13). Downstream: the later the k, the longer the jet stays fast. Compare within the same wall treatment (A vs B, D vs C).
+- Spoken line: "The models build turbulence too late, and the later the turbulence, the longer the jet stays fast" → leads to x_R.
+
+## C_f along the wall: discussion (2026-12-01)
+- C_f×10³ at x/B = 0.87 | 3 | 5 | 8 | 14: DNS 27.6 11.2 9.1 4.2 1.5 | A 9.1 11.1 7.8 3.6 1.6 | B 9.1 11.7 9.6 6.6 2.4 | C 26.5 10.1 8.0 6.0 2.9 | D 28.1 9.2 6.8 4.7 1.4.
+- Peak: only resolving the wall captures it (C −4 %, D +2 %, right place); WF runs have 1/3 of the DNS value at the DNS peak, own peak −55 % and twice as far from the axis.
+- Why WF fail there ("no equilibrium log layer"): a wall function does not solve the near-wall flow, it assumes the log law u⁺ = (1/κ) ln y⁺ + B, read at the first cell to get τ_w. The log law holds only in a settled (equilibrium) boundary layer: production ≈ dissipation, shear stress ≈ constant ≈ τ_w, long development length, mild pressure gradient. Near stagnation: the layer is brand new (a fraction of B old), strongly accelerating (stagnation pressure pushes it), its turbulence comes from the jet not the wall shear, and at the stagnation point τ_w = 0 → u_τ = 0 → wall units y⁺, u⁺ break down. So the formula does not describe the flow and τ_w comes out wrong. Downstream (x/B ≳ 5) the wall jet has developed → closer to equilibrium → A follows the DNS reasonably.
+  Spoken line: "Wall functions assume a settled boundary layer; near the jet the layer is brand new and accelerating, so the assumption fails."
+- After the peak (x/B ≈ 2–6): every run follows the DNS decay within ~20 % (x/B = 3: 9.2–11.7 vs 11.2), wall functions included. The decay there is set by the jet momentum spreading along the wall, which all runs carry alike (same jet speed up to x/B ≈ 3, along-x panel 3). Small miss: the DNS plateau at x/B ≈ 3–5 comes from 3-D streamwise vortices, impossible in 2-D RANS.
+- Downstream (x/B ≈ 8–14): runs split, and C_f follows the wall-jet speed: SST keeps the jet fast longest → highest C_f (C, B ≈ +40–60 % at x/B = 8); k–ε slows it fastest → lowest (slightly below DNS); D in between (+13 %). Within the same wall treatment: B > A, C > D ✓. Links to the along-x story (late turbulence → fast jet → high wall shear downstream).
+- Punch candidate: "Near impingement, the wall treatment decides C_f; downstream, the turbulence model does." (say "impingement" for where the slot jet hits, "wall jet" for the flow along the bottom wall — never a bare "jet")
+
+## Conclusions slide (2026-12-01): headline + grey hint on the slide, full sentence spoken
+1. Near impingement, the wall treatment decides. — Wall functions assume a settled boundary layer; where the jet hits the wall it is new and accelerating. Where the flow settles again (downstream, after reattachment), all models recover the DNS.
+2. Downstream, the turbulence build-up decides. — The models build shear-layer turbulence farther downstream than the DNS (peak k at x/B ≈ 5–8 instead of 3). Less mixing early keeps the wall jet fast and the recirculation long.
+3. Only the RSM splits the energy by direction. — In 2-D every eddy-viscosity model gives ⅔k in each direction; the EB-RSM distributes it like the DNS (⟨u′u′⟩/k ≈ 1, ⟨v′v′⟩/k ≈ 0.4–0.5, ⟨w′w′⟩/k ≈ 0.56).
+4. One good number can hide a wrong model. — k–ε gets the reattachment nearly right (−9 %) but misses the peak wall shear by half (−56 %).
+5. The recirculation converges last. — Run C first stopped on residuals at 1150 iterations with x_R = 15.36; run to the end it settled at 15.07. Residuals had levelled off while x_R was still moving.
+6. The better reattachment costs ten times more. — EB-RSM 11 min vs SST 1 min (medium mesh, 8 cores), and it needed R relaxation 0.25, Cstability 0, relTol 0.05 to converge.
+Punch: "Resolve the wall: SST captures the peak wall shear; EB-RSM also brings the reattachment length closer to the DNS." (EB-RSM x_R +18 % vs SST +51 %: closer, not right.)

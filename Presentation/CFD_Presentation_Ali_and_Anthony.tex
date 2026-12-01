@@ -7,6 +7,8 @@
 \usepackage{beamersetup}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{colortbl}   % light rules between table rows
+\newcommand{\rowline}{\arrayrulecolor{black!18}\specialrule{0.4pt}{2.5pt}{2.5pt}\arrayrulecolor{black}}
 \newcommand{\makecell}[1]{\begin{tabular}[b]{@{}c@{}}#1\end{tabular}}   % two-line table header
 
 \addbibresource{literature.bib}
@@ -16,7 +18,7 @@
   {\small Course Project -- MECH 600 Computational Turbulence}}
 \author{Ali I. Al Abed \and Anthony Côté}
 \institute{Department of Mechanical Engineering}
-\date{30 Nov 2026} % TODO confirm slot
+\date{1 Dec 2026}
 \titlegraphic{\vspace{-0.25cm}\includegraphics[height=1cm]{logoMcGill.pdf}}
 
 % ---------- Project macros ----------
@@ -65,6 +67,11 @@
 \newcommand{\panellabel}[4]{\rlap{\hspace{#1}\raisebox{#2}{#3\ {\color{black!60}#4}}}}
 % C_f(x) curve under the case schematic: drawn only on the overlays a slide sets with \def\cfshowon{<overlays>}
 
+% Result figures are read straight from the post-processing output (rerun Plot_results.py, recompile)
+\newcommand{\results}{../Simulations/Post_Processing/Figures}
+% Conclusions: short grey hint under a headline (the full sentence is spoken)
+\newcommand{\hint}[1]{\\[1pt]{\footnotesize\color{black!55}#1}}
+
 \begin{document}
 
 \begin{frame}[plain,noframenumbering]
@@ -85,7 +92,7 @@
   \setlength{\tabcolsep}{4pt}
   \renewcommand{\arraystretch}{1.15}
   \visible<4->{%
-  \textbf{Why use them:} very high, localized heat transfer and wall shear where the jet hits.\\[6pt]
+  \textbf{Why use them:} the jet turns sharply at the wall, giving very high, localized heat transfer and wall shear.\\[6pt]
   \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.3cm}@{}}
     \textbf{Cooling} & \textbf{Materials processing} & \textbf{Surface treatment}\\
     \midrule
@@ -108,7 +115,7 @@
     \textbf{Flow feature} && \textbf{Modelling challenge}\\
     \midrule
     Stagnation region: jet decelerates onto the wall; thinnest boundary layer
-      & $\rightarrow$ & Irrotational normal strain: linear eddy viscosity overproduces $k$\\
+      & $\rightarrow$ & Squeezed, not sheared: models calibrated on shear flows disagree on how much $k$ is made\\
     Thin, fast wall jet: strong wall shear
       & $\rightarrow$ & No equilibrium log layer for wall functions\\
     Confinement: recirculation
@@ -178,7 +185,7 @@
   \end{tabular}\\[6pt]
   {\scriptsize\color{black!60}Three meshes per model, each 1.5 times finer (A, B: first wall cell held fixed at $0.2B$); GCI: mesh uncertainty on the adopted mesh. Details per model in the appendix.\par}
   \vfill
-  \punch{Mesh uncertainty is small: differences from the DNS come from the models, not the meshes.}
+  \punch{Mesh uncertainty is at most 1\,\%: any larger difference from the DNS comes from the models.}
 \end{frame}
 
 \begin{frame}[t]{Results: Point Quantities}
@@ -191,7 +198,7 @@
     \textbf{Run} & \textbf{Model}
       & $C_{f,\max}$ & error & $x_{\text{peak}}/B$ & $x_R/B$ & error\\
     \midrule
-    DNS & -- & 0.0276 & -- & 0.868 & $\approx10$ & --\\
+    DNS & -- & 0.0275 & -- & 0.868 & $\approx10$ & --\\
     \midrule
     A & $k$--$\varepsilon$, WF & $0.0122\pm0.00003$ & $-56\,\%$ & 1.82 & $9.12\pm0.05$ & $-9\,\%$\\
     B & SST, WF & $0.0124\pm0.00002$ & $-55\,\%$ & 1.88 & $14.8\pm0.06$ & $+48\,\%$\\
@@ -204,26 +211,31 @@
 \end{frame}
 
 \begin{frame}[t]{Results: Skin Friction Along the Wall}
-  \centering\vspace{0.4cm}
-  \figplaceholder[11][5]{One panel: $C_f=\tau_w/(\tfrac12\rho U_b^2)$ along the impingement wall, $0<x/B<20$\\
-    DNS (symbols) and runs A--D (lines), built up one run per click}\\[4pt]
-  {\tiny\color{black!55}DNS: \textcite{duponcheel2021}.\par}
+  \centering\vspace{0.3cm}
+  \includegraphics[width=0.92\textwidth]{\results/Cf_wall.pdf}\\[2pt]
+  {\tiny\color{black!55}Impingement (bottom) wall, right half. DNS: \textcite{duponcheel2021}.\par}
 \end{frame}
 
-\begin{frame}[t]{Results: Velocity and Turbulence Profiles}
-  \centering\vspace{0.4cm}
-  \figplaceholder[11.5][5.2]{$3\times3$ panels: columns $x/B=1,5,9$; $y/B$ vertical\\
-    rows: $\langle u_x\rangle/U_b$, $10^2k/U_b^2$, $-10^2\langle u'v'\rangle/U_b^2$\\
-    DNS (symbols) and runs A--D (lines), built up one run per click}\\[4pt]
-  {\tiny\color{black!55}DNS: \textcite{duponcheel2021}; \textcite{duponcheel2020data}.\par}
+\begin{frame}[t]{Results: Turbulence Build-Up Along the Wall Jet}
+  \centering\vspace{0.1cm}
+  \includegraphics[width=0.92\textwidth]{\results/legend_along_x_slide.pdf}\\[4pt]
+  \includegraphics[width=\textwidth]{\results/along_x_slide.pdf}\\[2pt]
+  {\tiny\color{black!55}One value per station, from the profiles at $x/B=1$ to 9 (appendix). DNS: \textcite{duponcheel2021}.\par}
 \end{frame}
 
 \begin{frame}[t]{Results: Reynolds-Stress Anisotropy}
-  \centering\vspace{0.4cm}
-  \figplaceholder[11.5][5.2]{$3\times3$ panels: columns $x/B=1,5,9$; $y/B$ vertical, shared $x$-axis\\
-    rows: $\langle u'u'\rangle/k$, $\langle v'v'\rangle/k$, $\langle w'w'\rangle/k$\\
-    isotropic $=2/3$; DNS (symbols) and runs A--D (lines)}\\[4pt]
-  {\scriptsize\color{black!60}DNS: \textcite{duponcheel2021}; \textcite{duponcheel2020data}.\par}
+  \vspace{0.05cm}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.74\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{\results/anisotropy_slide.pdf}
+    \end{column}
+    \begin{column}{0.24\textwidth}
+      \includegraphics[width=\linewidth]{\results/legend_anisotropy_slide.pdf}\\[6pt]
+      {\tiny\color{black!55}DNS: \textcite{duponcheel2021}.\par}
+    \end{column}
+  \end{columns}
+
 \end{frame}
 
 \begin{frame}[t]{Results: Instantaneous vs.\ Mean Flow}
@@ -247,27 +259,35 @@
 \end{frame}
 
 \begin{frame}[t]{Conclusions}
-  \small\vspace{0.4cm}
+  \vspace{0.5cm}
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.47\textwidth}
-      \textbf{Recommendation}
-      \begin{itemize}
-        \item Use \todo{run}
-        \item $C_{f,\max}$ within \todo{x}\% of DNS
-        \item Cost: \todo{x}$\times$ run A
-      \end{itemize}
-    \end{column}
     \begin{column}{0.49\textwidth}
-      \textbf{Turbulence}
-      \begin{itemize}
-        \item Stagnation: linear $\nu_t$ overproduces $k$
-        \item Wall functions break where $\tau_w=0$
-        \item Eddy viscosity: no normal-stress anisotropy
-      \end{itemize}
+      \textbf{Turbulence}\\[6pt]
+      \small
+      \begin{enumerate}\setlength{\itemsep}{9pt}
+        \item \textbf{Near impingement, the wall treatment decides.}
+          \hint{wall functions assume a settled boundary layer}
+        \item \textbf{Downstream, the turbulence build-up decides.}
+          \hint{late turbulence: fast wall jet, long recirculation}
+        \item \textbf{Only the RSM splits the energy by direction.}
+          \hint{eddy viscosity: $\tfrac23k$ in every direction}
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \textbf{CFD practice}\\[6pt]
+      \small
+      \begin{enumerate}\setlength{\itemsep}{9pt}\setcounter{enumi}{3}
+        \item \textbf{One good number can hide a wrong model.}
+          \hint{$k$--$\varepsilon$: right $x_R$, half the peak wall shear}
+        \item \textbf{The recirculation converges last.}
+          \hint{residuals flat while $x_R$ still moves}
+        \item \textbf{The better reattachment costs ten times more.}
+          \hint{EB-RSM vs.\ SST, plus solver changes}
+      \end{enumerate}
     \end{column}
   \end{columns}
   \vfill
-  \punch{\todo{one-sentence recommendation}}
+  \punch{Which RANS model for an impinging jet? Resolve the wall: SST captures the peak wall shear; EB-RSM also brings the reattachment length closer to the DNS.}
 \end{frame}
 
 % References: every \textcite / \parencite on the slides links here (author-year, biblatex).
@@ -347,10 +367,32 @@
 
 % A4: wall boundary conditions per wall treatment
 \begin{frame}[t]{Wall Boundary Conditions}
-  \centering\vspace{1cm}
-  \figplaceholder[11][4]{Table: $\langle u_\alpha\rangle$, $p$, $k$, $\varepsilon$, $\omega$, $\nu_t$ at the walls\\
-    for wall functions ($30\lesssim y^+\lesssim300$) vs.\ wall-resolved ($y^+\lesssim1$);\\
-    log-law assumptions; caveat: $u^*=C_\mu^{1/4}k^{1/2}\neq0$ at stagnation where $\tau_w=0$}
+  \centering\vspace{0.2cm}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.15}
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabular}{@{}>{\raggedright}p{0.19\textwidth}>{\centering}p{0.27\textwidth}>{\centering}p{0.21\textwidth}>{\centering\arraybackslash}p{0.21\textwidth}@{}}
+    & \textbf{Wall functions}  & \textbf{Wall-resolved} & \textbf{Wall-resolved}\\
+    & A ($k$--$\varepsilon$), B (SST) & C (SST) & D (EB-RSM)\\
+    & {\scriptsize first cell $y^+\approx45$ (log layer)} & {\scriptsize first cell $y^+<1$} & {\scriptsize first cell $y^+<1$}\\
+    \midrule
+    Velocity $\langle u_\alpha\rangle$ & \multicolumn{3}{c}{no slip: $\langle u_\alpha\rangle=0$}\\ \rowline
+    Pressure $p$ & \multicolumn{3}{c}{zero normal gradient}\\ \rowline
+    $k$ & zero gradient & zero gradient & $k=0$\\ \rowline
+    $R_{\alpha\beta}$ & -- & -- & $R_{\alpha\beta}=0$\\ \rowline
+    $\alpha$ (EB-RSM blending) & -- & -- & $\alpha=0$\\ \rowline
+    $\varepsilon$ or $\omega$\newline {\scriptsize (set in the first cell)}
+      & log law\newline
+        {\scriptsize A: $\varepsilon_1=C_\mu^{3/4}k^{3/2}/(\kappa y_1)$\newline B: $\omega_1=k^{1/2}/(C_\mu^{1/4}\kappa y_1)$}
+      & viscous sublayer\newline {\scriptsize $\omega_1=6\nu/(\beta_1y_1^2)$}
+      & viscous sublayer\newline {\scriptsize $\varepsilon_1=2\nu k/y_1^2$}\\ \rowline
+    $\nu_t$ at the wall & Spalding's law $u^+(y^+)$\newline {\scriptsize sets $\nu_t$ so that $\tau_w$ follows the law} & $0$ & $0$\\
+    \bottomrule
+  \end{tabular}\\[6pt]
+  \raggedright
+  {\scriptsize\color{black!60}%
+    \textbf{Limitation of A, B:} the log law takes the friction velocity from $k$, $u^*=C_\mu^{1/4}k^{1/2}$.
+    At stagnation and reattachment $\tau_w=0$ but $k\neq0$, so $\varepsilon_1$, $\omega_1$ there are wrong.\par}
 \end{frame}
 
 % A5: initial conditions (interior of the domain; inlet and walls are set by the boundary conditions)
@@ -371,6 +413,33 @@
   \end{tabular}\\[8pt]
   {\scriptsize\color{black!60}Uniform values in the interior; units $B=U_b=1$.\\
   Run D: $k$ and $\varepsilon$ are the slit averages of the DNS inlet profiles.\par}
+\end{frame}
+
+% A5b: numerical schemes and solver settings (identical discretisation in all runs)
+\begin{frame}[t]{Numerical Schemes and Solver}
+  \centering\vspace{0.4cm}
+  \footnotesize
+  Same discretisation in all four runs: differences between the runs come from the models.\\[8pt]
+  \renewcommand{\arraystretch}{1.2}
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabular}{@{}lllc@{}}
+    \textbf{Term} & \textbf{Scheme} & \textbf{OpenFOAM} & \textbf{Order}\\
+    \midrule
+    Convection of $\langle u_\alpha\rangle$ & linear upwind & \texttt{linearUpwind} & 2\\ \rowline
+    Convection of turbulence quantities & TVD (limited central) & \texttt{limitedLinear 1} & 2 (locally 1)\\ \rowline
+    Diffusion & central & \texttt{Gauss linear corrected} & 2\\ \rowline
+    Gradients & central & \texttt{Gauss linear} & 2\\ \rowline
+    Time & steady & \texttt{steadyState} & --\\
+    \bottomrule
+  \end{tabular}\\[10pt]
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Pressure--velocity} & SIMPLEC (\texttt{simpleFoam}, \texttt{consistent yes})\\ \rowline
+    \textbf{Under-relaxation} & A--C: 0.9 for all equations;\quad D: $\langle u_\alpha\rangle$ 0.7, $\varepsilon$ and $\alpha$ 0.5, $R_{\alpha\beta}$ 0.25\\ \rowline
+    \textbf{Linear solvers} & GAMG for $p$; Gauss--Seidel for the others\\
+  \end{tabular}\\[8pt]
+  \raggedright
+  {\scriptsize\color{black!60}Turbulence quantities: $k$, $\varepsilon$ or $\omega$, and for run D $R_{\alpha\beta}$ and $\alpha$.
+  TVD: switches locally to first order where a profile changes sharply, so no over- or undershoots ($k$, $\varepsilon$ stay positive).\par}
 \end{frame}
 
 \begin{frame}[t]{Convergence of All Runs}
@@ -668,6 +737,25 @@
             & ($x_R$ still rising slowly at 30\,000)\\
     \end{tabular}\par}
   \runinfo{\machine}
+\end{frame}
+
+% A: full profiles behind the along-x figure (click 1: wall functions A, B; click 2: wall-resolved C, D)
+\begin{frame}[t]{Velocity and Turbulence Profiles at $x/B=1,5,9$}
+  \vspace{0.05cm}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.74\textwidth}
+      \centering
+      % click 1: wall functions (A, B); click 2: wall-resolved (C, D); same axes in both
+      \includegraphics<1>[width=\linewidth]{\results/profiles_AB_slide.pdf}%
+      \includegraphics<2>[width=\linewidth]{\results/profiles_CD_slide.pdf}
+    \end{column}
+    \begin{column}{0.24\textwidth}
+      \includegraphics<1>[width=\linewidth]{\results/legend_AB_slide.pdf}%
+      \includegraphics<2>[width=\linewidth]{\results/legend_CD_slide.pdf}\\[6pt]
+      {\tiny\color{black!55}DNS: \textcite{duponcheel2021}.\par}
+    \end{column}
+  \end{columns}
+
 \end{frame}
 
 \end{document}
