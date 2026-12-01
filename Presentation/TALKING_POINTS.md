@@ -75,7 +75,7 @@ Slide numbers refer to the frame numbers shown on the slides.
 ## First results, case C (SST WR, medium mesh) — preliminary, check after grid study
 - C_f,max 0.02650 vs DNS 0.02755 (−3.8%), x_peak 0.853 vs 0.868. Inlet ε from Lee & Moser DNS dissipation, ω = ε/(β*k). DNS-inlet vs uniform inlet: 0.0264 vs 0.0208 → inlet profile matters.
 - Misses the DNS C_f plateau at x/B ≈ 3–5 (3-D streamwise vortices, impossible in 2-D RANS); decays too slowly downstream.
-- x_R ≈ 15.4 vs DNS ≈ 10 (+55%). Small corner bubble at top wall x/B ≈ 0.6–1.6 (also in DNS Fig. 19).
+- x_R ≈ 15.1 vs DNS ≈ 10 (+51%; was 15.4 before C was run until x_R stopped changing). Small corner bubble at top wall x/B ≈ 0.6–1.6 (also in DNS Fig. 19).
 - k at x/B = 1–3: SST gives LESS k than DNS in the jet shear layer — opposite of the textbook stagnation-overproduction story. Possibly the SST production limiter (P_k ≤ 10β*kω). CHECK (compare with k–ε run A, look at P_k near stagnation) before claiming anything on slide 2.
 - ⟨w′²⟩ = ⅔k forced by Boussinesq vs DNS anisotropy (normal_stresses.pdf).
 - τ_w evaluated per wall face from the first-cell velocity: τ_w ≈ (ν+ν_t)_wall (u_P − 0)/y_P, y_P = Δy₁/2 ≈ 0.00075B; ν_t,wall = 0 (WR) → τ_w = ν u_P/y_P, accurate because y⁺ < 1 puts P in the viscous sublayer. WF cases (A, B): ν_t,wall from the log law instead. 640 bottom-wall faces; plotted 0 < x/B < 20 (DNS range), left half = symmetry check.
@@ -96,3 +96,11 @@ Slide numbers refer to the frame numbers shown on the slides.
 - Model error vs DNS (−4 % Cf_max, +55 % x_R) ≫ numerical uncertainty → differences are the model, not the mesh. Medium adopted (fine costs 4.8× time for <0.3 % change in Cf_max).
 - Coarse k-residual plateau 3.4e-5 (> 2e-5 target), ran to 5000 its, but Cf_max constant to 6 digits after 1000 → converged in the QoI.
 - GCI (Celik et al. 2008): h = N^(-1/2), observed order p from the three solutions (fixed-point iteration), Richardson-extrapolated value, GCI = 1.25|e|/(r^p − 1).
+
+## Results: reattachment is set by how fast the shear layer becomes turbulent (2026-11-30, all four runs, medium meshes)
+- One relation ties all models together: the faster k builds up in the shear layer, the more mixing, the sooner the bubble closes.
+- Peak k across the channel at x/B = 3 vs x_R:  DNS 0.064 → 10 | A k-ε 0.048 → 9.1 | D EB-RSM 0.037 → 11.8 | C SST WR 0.031 → 15.1 | B SST WF 0.026 → 14.8. Same ordering for every case.
+- Why k-ε builds k fastest: stagnation-point production. On the jet axis near the wall k-ε has k = 0.0138 vs SST 0.0050 on the same mesh (2.8×) and 0.0080 wall-resolved SST; all start from the same inlet k = 0.0027.
+- Careful wording: no DNS data on the stagnation axis (profiles start at x/B = 1), so say "k-ε makes ~3× the stagnation k of SST", not "k-ε is wrong there". At x/B = 3-7 its k is actually close to the DNS.
+- k-ε gets x_R right (-9 %) but C_f,max still -56 % (wall functions): one good number does not make a model right.
+- Spoken line: "Reattachment is controlled by how fast the shear layer becomes turbulent."

@@ -58,6 +58,11 @@
   \fill[recc] (10,2) circle (2.2pt);
   \fill[recc] (-10,2) circle (2.2pt);
   \node[recc,anchor=south east] at (10.6,2.2) {reattachment};
+  % reattachment length x_R: from the jet axis (x = 0) to the reattachment point on the top wall
+  \draw[recc,line width=0.5pt,densely dotted] (-10,2.25) -- (-10,2.75);
+  \draw[recc,line width=0.5pt,densely dotted] (0,2.05) -- (0,2.75);
+  \draw[recc,line width=0.6pt,<->] (-10,2.64) -- (0,2.64);
+  \node[recc,anchor=south] at (-5,2.64) {$x_R$};
   \end{scope}
   % ---------- region labels (left half): recirculation (blue), wall jet (red) ----------
   \begin{scope}[recpart]
@@ -68,12 +73,18 @@
   \node[jetc,anchor=north] at (-5.5,-0.22) {wall jet};
   \draw[jetc!80,->] (-5.5,-0.25) -- (-6.0,0.2);
   \end{scope}
-  % ---------- coordinate triad (left, outside the domain) ----------
-  \begin{scope}[shift={(-12.9,0.25)},overlay]
-    \draw[->,black!70,line width=0.6pt] (0,0) -- (0.9,0) node[right] {$x$};
-    \draw[->,black!70,line width=0.6pt] (0,0) -- (0,0.6) node[above] {$y$};
-    \draw[black!70,line width=0.6pt] (0,0) circle (3.2pt);
-    \fill[black!70] (0,0) circle (1pt);
-    \node[black!70,anchor=north east] at (0,0) {$z$};
-  \end{scope}
+  % ---------- skin friction C_f(x) on the impingement wall (DNS), below the wall ----------
+  \ifdefined\cfshowon\only<\cfshowon>{%
+  \begin{scope}
+  \draw[black!30,line width=0.3pt] (-11.2,\cfbase) -- (11.2,\cfbase);
+  \fill[jetc!10] plot coordinates {\cfwall} -- (11.2,\cfbase) -- cycle;
+  \fill[jetc!10] plot coordinates {\cfwallL} -- (-11.2,\cfbase) -- cycle;
+  \draw[jetc!85!black,line width=0.75pt] plot coordinates {\cfwall};
+  \draw[jetc!85!black,line width=0.75pt] plot coordinates {\cfwallL};
+  \fill[jetc] \cfpeak circle (1.8pt);
+  \fill[jetc] \cfpeakL circle (1.8pt);
+  \node[jetc,anchor=west] (cfmaxlabel) at (2.4,-0.95) {$C_{f,\max}$};
+  \draw[jetc!80,line width=0.4pt] (cfmaxlabel.west) -- \cfpeak;
+  \node[jetc,anchor=south east] at (11.2,\cfbase+0.22) {$C_f(x)$, DNS};
+  \end{scope}}\fi
 \end{tikzpicture}

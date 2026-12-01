@@ -3,6 +3,8 @@ r"""Write TikZ coordinates for the case schematic from the Duponcheel T5700 DNS 
 Outputs figures/schematics/case_schematic_data.tex with:
   \slitprofile   : inflow U/U_b across the slit (from the auxiliary channel DNS)
   \stationprofile{x/B} : mean U/U_b(y) at x/B = 1..9 (impingement-region DNS)
+  \cfwall, \cfwallL   : C_f(x) along the impingement wall (DNS), drawn below the wall
+  \cfpeak, \cfpeakL   : location of C_f,max
 
 Usage (from Presentation/):  python3 figures/scripts/make_case_schematic.py
 """
@@ -18,6 +20,9 @@ OUT = HERE / "figures" / "schematics" / "case_schematic_data.tex"
 RE_B = 5700.0
 SLIT_SCALE = 0.45   # B of drawing length per U_b, slit profile (vertical arrows)
 STATION_SCALE = 1.25  # B of drawing length per U_b, station profiles
+CF_BASE = -1.65       # baseline of the C_f(x) curve below the bottom wall
+CF_SCALE = 22.0       # B of drawing length per unit C_f (C_f,max 0.0275 -> 0.6 B)
+X_END = 11.2          # half-width of the drawing
 
 
 def channel_profile():
@@ -48,6 +53,14 @@ def station_profiles():
     return out
 
 
+def wall_friction():
+    """C_f(x) on the impingement wall, 0 < x/B < 20 (signed C_f,x; positive for x > 0)."""
+    d = np.loadtxt(DATA / "Wall_flux_Pr1.txt", comments="#")
+    x, Cf = d[:, 0], d[:, 1]
+    keep = x <= X_END
+    return x[keep], Cf[keep]
+
+
 def coords(pts):
     return " ".join(f"({x:.4f},{y:.4f})" for x, y in pts)
 
@@ -69,6 +82,16 @@ def main():
         lines.append(f"\\def\\{name}{{" + coords(pts) + "}")
         # mirror image for the left half (x -> -x, U -> -U)
         lines.append(f"\\def\\{name}L{{" + coords([(-x, y) for x, y in pts]) + "}")
+    # C_f(x) below the bottom wall, both halves (|C_f| on the left), and its peak
+    x, Cf = wall_friction()
+    step = max(1, len(x) // 120)
+    pts = [(0.0, CF_BASE)] + [(xi, CF_BASE + CF_SCALE * c) for xi, c in zip(x[::step], Cf[::step])]
+    lines.append(r"\def\cfwall{" + coords(pts) + "}")
+    lines.append(r"\def\cfwallL{" + coords([(-xx, yy) for xx, yy in pts]) + "}")
+    i = int(np.argmax(Cf))
+    lines.append(f"\\def\\cfpeak{{({x[i]:.4f},{CF_BASE + CF_SCALE * Cf[i]:.4f})}}")
+    lines.append(f"\\def\\cfpeakL{{({-x[i]:.4f},{CF_BASE + CF_SCALE * Cf[i]:.4f})}}")
+    lines.append(f"\\def\\cfbase{{{CF_BASE}}}")
     OUT.write_text("\n".join(lines) + "\n")
     print(f"wrote {OUT}  (raw slit bulk {bulk:.4f} U_b)")
 

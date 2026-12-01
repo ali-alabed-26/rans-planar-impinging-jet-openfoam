@@ -61,6 +61,9 @@
   alt/.code args={<#1>#2#3}{\alt<#1>{\pgfkeysalso{#2}}{\pgfkeysalso{#3}}},
   slitpart/.style={}, jetpart/.style={}, stationpart/.style={}, recpart/.style={},  % case schematic parts
   inpart/.style={}, outpart/.style={}}    % domain figure parts (build-up on the domain slide)
+% One-line label to the right of a centred figure without moving it: \panellabel{gap}{raise}{name}{quantity}
+\newcommand{\panellabel}[4]{\rlap{\hspace{#1}\raisebox{#2}{#3\ {\color{black!60}#4}}}}
+% C_f(x) curve under the case schematic: drawn only on the overlays a slide sets with \def\cfshowon{<overlays>}
 
 \begin{document}
 
@@ -72,10 +75,11 @@
 % Slide 1a: applications
 \begin{frame}[t]{Impinging Jets in Engineering}
   \centering\vspace{0.4cm}
-  {\tikzset{stationpart/.style={visible on=<2->}, recpart/.style={visible on=<3->}}%
+  {\tikzset{stationpart/.style={visible on=<2->}, recpart/.style={visible on=<3->}}\def\cfshowon{2}%
    \input{figures/schematics/case_schematic}}\\[2pt]
+  \only<2>{\vspace{0.25cm}}%  C_f click: caption a bit lower
   {\scriptsize\color{black!55}\only<1>{A turbulent jet leaves a slot and impinges on a wall.}%
-   \only<2->{Mean velocity profiles $\langle u_x\rangle/U_b$ (slit: $-\langle u_y\rangle/U_b$), DNS of a turbulent planar impinging jet \parencite{duponcheel2021}.}\par}
+   \only<2>{Mean velocity profiles $\langle u_x\rangle/U_b$ (slit: $-\langle u_y\rangle/U_b$) and wall friction $C_f=\tau_w/(\tfrac12\rho U_b^2)$, DNS \parencite{duponcheel2021}.}\only<3->{Mean velocity profiles $\langle u_x\rangle/U_b$ (slit: $-\langle u_y\rangle/U_b$), DNS of a turbulent planar impinging jet \parencite{duponcheel2021}.}\par}
   \vspace{0.6cm}
   \footnotesize
   \setlength{\tabcolsep}{4pt}
@@ -108,15 +112,15 @@
     Thin, fast wall jet: strong wall shear
       & $\rightarrow$ & No equilibrium log layer for wall functions\\
     Confinement: recirculation
-      & $\rightarrow$ & Reattachment length is model-sensitive\\
+      & $\rightarrow$ & Reattachment length $x_R$ is model-sensitive\\
   \end{tabular}
 \end{frame}
 
 \begin{frame}[t]{Computational Domain}
-  \centering\vspace{0.25cm}
+  \centering\vspace{-0.15cm}
   {\tikzset{inpart/.style={visible on=<2->}, outpart/.style={visible on=<3->}}%
    \input{figures/schematics/computational_domain}}\\[2pt]
-  \vspace{0.2cm}
+  \vspace{1.1cm}
   \footnotesize
   \setlength{\tabcolsep}{8pt}
   \renewcommand{\arraystretch}{1.1}
@@ -124,19 +128,15 @@
     & \textbf{DNS} & \textbf{RANS}\\
     \midrule
     $Re_B=U_bB/\nu$ & 5700 & 5700\\
-    Domain $L\times H$ & $80B\times2B$ & $80B\times2B$\\
-    Spanwise & periodic, $W=\pi B$ & 2-D mean flow\\
-    Inlet & instantaneous velocity from & $\langle u_y\rangle$, $k$, $\varepsilon$ profiles from\\
-          & channel DNS, $Re_\tau=181.5$ & channel DNS (same; $\varepsilon$: \textcite{lee2015})\\
-    Walls & no slip, resolved & no slip; wall functions or resolved\\
-    Outflow & convective outflow & $p=0$, zero gradient for $\langle u_\alpha\rangle$\\
-  \end{tabular}\\[2pt]
-  {\tiny\color{black!55}DNS: \textcite{duponcheel2021}.\par}
+    Domain & $80B\times2B\times\pi B$ (periodic in $z$) & $80B\times2B$, 2-D mean flow\\
+    Inlet & instantaneous channel DNS, $Re_\tau=181.5$ & mean profiles from the same channel DNS\\
+  \end{tabular}\\[8pt]
+  {\tiny\color{black!55}DNS: \textcite{duponcheel2021}; inlet $\varepsilon$: \textcite{lee2015}.\par}
 \end{frame}
 
 % Slide 4: model matrix and quantities of interest
-\begin{frame}[t]{What We Compare and How We Converge}
-  \vspace{0.3cm}
+\begin{frame}[t]{Model Matrix and Convergence}
+  \vspace{0.1cm}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.53\textwidth}
       \footnotesize
@@ -145,18 +145,18 @@
       \begin{tabular}{@{}cll>{\raggedright\arraybackslash}p{2.3cm}@{}}
         \textbf{Run} & \textbf{Model} & \textbf{Wall treatment} & \textbf{Changed}\\
         \midrule
-        A & $k$--$\varepsilon$ & wall functions & baseline\\
-        B & SST $k$--$\omega$  & wall functions & model: $\omega$ near wall, limiters\\
+        A & $k$--$\varepsilon$ & wall functions (Spalding) & baseline\\
+        B & SST $k$--$\omega$  & wall functions (Spalding) & model: $\omega$ near wall, limiters\\
         C & SST $k$--$\omega$  & wall-resolved  & wall treatment\\
         D & EB-RSM             & wall-resolved  & $\nu_t\to R_{\alpha\beta}$\\
-      \end{tabular}
+      \end{tabular}\\[1.6cm]
+      \visible<2->{\hfill\includegraphics[width=0.55\linewidth]{figures/results/convergence_D_RSM_WR_legend.pdf}\hspace*{-1.0cm}}
     \end{column}
     \begin{column}{0.44\textwidth}
       \visible<2->{%
       \centering
-      \figplaceholder[5.8][2.5]{Residuals of $p$, $\langle u_x\rangle$, $\langle u_y\rangle$, $k$, $\omega$\\ vs.\ iteration, one representative run}\\[4pt]
-      \figplaceholder[5.8][2.5]{$C_{f,\max}$ vs.\ iteration (same run)}\\[4pt]
-      {\scriptsize Same criteria for every run: residuals below $2\cdot10^{-5}$ ($p$: $5\cdot10^{-5}$) and $C_{f,\max}$ steady. All runs: appendix.\par}}
+      \includegraphics[height=6.7cm]{figures/results/convergence_D_RSM_WR.pdf}\\[2pt]
+      {\scriptsize Run D (EB-RSM), uniform start ($\langle u_\alpha\rangle=0$); SIMPLEC.\par}}
     \end{column}
   \end{columns}
 \end{frame}
@@ -171,12 +171,12 @@
     \textbf{Run} & \textbf{Model} & \textbf{Adopted mesh} & $y^+_{\max}$
       & \makecell{Peak skin friction\\ $C_{f,\max}$} & \makecell{Reattachment length\\ $x_R$ (upper wall)}\\
     \midrule
-    A & $k$--$\varepsilon$, WF & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    B & SST, WF                & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    C & SST, WR                & 76\,800 cells & 0.49 & 1.0\,\% & $\pm1\,\%$ (osc.)\\
-    D & EB-RSM, WR             & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    A & $k$--$\varepsilon$, WF & 11\,520 cells & 44.5 & 0.3\,\% & $\pm0.5\,\%$ (osc.)\\
+    B & SST, WF                & 11\,520 cells & 44.9 & 0.1\,\% & 0.4\,\%\\
+    C & SST, WR                & 76\,800 cells & 0.49 & 1.0\,\% & $\pm0.1\,\%$ (osc.)\\
+    D & EB-RSM, WR             & 76\,800 cells & 0.51 & 0.2\,\% & $\pm1\,\%$ (osc.)\\
   \end{tabular}\\[6pt]
-  {\scriptsize\color{black!60}Three meshes per model, each 1.5 times finer; GCI: mesh uncertainty on the adopted mesh. Details per model in the appendix.\par}
+  {\scriptsize\color{black!60}Three meshes per model, each 1.5 times finer (A, B: first wall cell held fixed at $0.2B$); GCI: mesh uncertainty on the adopted mesh. Details per model in the appendix.\par}
   \vfill
   \punch{Mesh uncertainty is small: differences from the DNS come from the models, not the meshes.}
 \end{frame}
@@ -193,10 +193,10 @@
     \midrule
     DNS & -- & 0.0276 & -- & 0.868 & $\approx10$ & --\\
     \midrule
-    A & $k$--$\varepsilon$, WF & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    B & SST, WF & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    C & SST, WR & $0.0265\pm0.0003$ & $-4\,\%$ & 0.853 & $15.4\pm0.15$ & $+54\,\%$\\
-    D & EB-RSM, WR & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    A & $k$--$\varepsilon$, WF & $0.0122\pm0.00003$ & $-56\,\%$ & 1.82 & $9.12\pm0.05$ & $-9\,\%$\\
+    B & SST, WF & $0.0124\pm0.00002$ & $-55\,\%$ & 1.88 & $14.8\pm0.06$ & $+48\,\%$\\
+    C & SST, WR & $0.0265\pm0.0003$ & $-4\,\%$ & 0.853 & $15.07\pm0.01$ & $+51\,\%$\\
+    D & EB-RSM, WR & $0.0281\pm0.0001$ & $+2\,\%$ & 0.854 & $11.8\pm0.12$ & $+18\,\%$\\
   \end{tabular}\\[4pt]
   \vspace{4pt}
   {\scriptsize\color{black!60}WF: wall functions; WR: wall-resolved. Errors are relative to the DNS.\\
@@ -227,11 +227,23 @@
 \end{frame}
 
 \begin{frame}[t]{Results: Instantaneous vs.\ Mean Flow}
-  \centering\scriptsize\vspace{0.3cm}
-  \includegraphics[width=0.72\textwidth]{figures/literature/duponcheel2021_fig9_instantaneous_umag.png}\\[4pt]
-  \figplaceholder[9.2][1.9]{RANS, best model: mean $|\langle\mathbf{u}\rangle|/U_b$, same axes and colour scale}\\[3pt]
-  Velocity magnitude in the $x$--$y$ plane, $|x|<8B$. Top: DNS, instantaneous $|\mathbf{u}|/U_b$ \parencite{duponcheel2021}. Bottom: RANS, mean $|\langle\mathbf{u}\rangle|/U_b$.\\[4pt]
-  \punch{RANS solves only the mean flow: all the eddies above are carried by the model through $R_{\alpha\beta}$.}
+  \centering\scriptsize\vspace{0.25cm}
+  % Panel widths are set so the plot frames (x = -8.18..8.18) line up with the DNS panels (0.612).
+  % The RANS vorticity panel has a wider colour bar, hence the small shift.
+  % Panels shifted left by 0.08\textwidth (the -0.16 below) to make room for the labels.
+  % Labels: one column to the right of the panels (\panellabel{gap from panel edge}{raise}{name}{quantity});
+  % raise puts each label on the centre line of its plot.
+  \hspace*{-0.16\textwidth}\includegraphics[width=0.612\textwidth]{figures/literature/duponcheel2021_fig9_instantaneous_umag.png}%
+  \panellabel{0.039\textwidth}{0.79cm}{\textbf{DNS}, one instant:}{$|\mathbf{u}|/U_b$}\\[3pt]
+  \hspace*{-0.16\textwidth}\includegraphics[width=0.6035\textwidth]{figures/results/D_RSM_WR_Umag_mean.png}%
+  \panellabel{0.04325\textwidth}{0.625cm}{\textbf{EB-RSM}, mean:}{$|\langle\mathbf{u}\rangle|/U_b$}\\[10pt]
+  \hspace*{-0.16\textwidth}\includegraphics[width=0.612\textwidth]{figures/literature/duponcheel2021_fig9_instantaneous_vorticity.png}%
+  \panellabel{0.039\textwidth}{0.79cm}{\textbf{DNS}, one instant:}{$\omega_z B/U_b$}\\[3pt]
+  \hspace*{-0.1535\textwidth}\includegraphics[width=0.6107\textwidth]{figures/results/D_RSM_WR_vorticity_mean.png}%
+  \panellabel{0.0364\textwidth}{0.64cm}{\textbf{EB-RSM}, mean:}{$\langle\omega_z\rangle B/U_b$}\\
+  \vspace{0.35cm}
+  % centred under the plots (their centre is 0.0994\textwidth left of the slide centre)
+  \hspace*{-0.1988\textwidth}{\tiny\color{black!55}DNS: \textcite{duponcheel2021}. EB-RSM: run D.}\par
 \end{frame}
 
 \begin{frame}[t]{Conclusions}
@@ -256,6 +268,12 @@
   \end{columns}
   \vfill
   \punch{\todo{one-sentence recommendation}}
+\end{frame}
+
+% References: every \textcite / \parencite on the slides links here (author-year, biblatex).
+\begin{frame}[t]{References}
+  \footnotesize
+  \printbibliography[heading=none]
 \end{frame}
 
 % =====================================================================
@@ -335,63 +353,231 @@
     log-law assumptions; caveat: $u^*=C_\mu^{1/4}k^{1/2}\neq0$ at stagnation where $\tau_w=0$}
 \end{frame}
 
+% A5: initial conditions (interior of the domain; inlet and walls are set by the boundary conditions)
+\begin{frame}[t]{Initial Conditions}
+  \centering\vspace{0.6cm}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.3}
+  \setlength{\tabcolsep}{8pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \textbf{Field} & \textbf{A} $k$--$\varepsilon$, WF & \textbf{B} SST, WF & \textbf{C} SST, WR & \textbf{D} EB-RSM, WR\\
+    \midrule
+    $\langle u_\alpha\rangle$ & 0 & 0 & 0 & 0\\
+    $p$                       & 0 & 0 & 0 & 0\\
+    $k$                       & 0.01 & 0.01 & 0.01 & 0.00703\\
+    $\varepsilon$ or $\omega$ & $\varepsilon=0.0045$ & $\omega=5$ & $\omega=5$ & $\varepsilon=0.00320$\\
+    $R_{\alpha\beta}$         & -- & -- & -- & $\tfrac23 k\,\delta_{\alpha\beta}$ (isotropic)\\
+    $f$ (elliptic blending)   & -- & -- & -- & 1\\
+  \end{tabular}\\[8pt]
+  {\scriptsize\color{black!60}Uniform values in the interior; units $B=U_b=1$.\\
+  Run D: $k$ and $\varepsilon$ are the slit averages of the DNS inlet profiles.\par}
+\end{frame}
+
 \begin{frame}[t]{Convergence of All Runs}
   \centering\vspace{0.5cm}
   \footnotesize
   \renewcommand{\arraystretch}{1.3}
-  \begin{tabular}{@{}llccc@{}}
-    \textbf{Run} & \textbf{Model} & \textbf{Iterations} & \textbf{Largest final residual} & $C_{f,\max}$ \textbf{change, last 500 iterations}\\
+  \begin{tabular}{@{}llcccc@{}}
+    & & & & \multicolumn{2}{c}{\textbf{Change, last 500 iterations}}\\
+    \cmidrule(l){5-6}
+    \textbf{Run} & \textbf{Model} & \textbf{Iterations} & \textbf{Largest final residual} & $C_{f,\max}$ & $x_R$\\
     \midrule
-    A & $k$--$\varepsilon$, WF & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    B & SST, WF                & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    C & SST, WR                & 1150 & $2.6\times10^{-5}$ ($p$) & 0.02\,\%\\
-    D & EB-RSM, WR             & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-  \end{tabular}
+    A & $k$--$\varepsilon$, WF & 5000 & $1.7\times10^{-4}$ ($\varepsilon$) & $<0.01\,\%$ & $<0.01\,\%$\\
+    B & SST, WF                & 5000 & $2.8\times10^{-4}$ ($\omega$) & $<0.01\,\%$ & $<0.01\,\%$\\
+    C & SST, WR                & 5000 & $2.1\times10^{-5}$ ($p$) & $<0.01\,\%$ & $<0.01\,\%$\\
+    D & EB-RSM, WR             & 20\,000 & $7.0\times10^{-6}$ ($p$) & $<0.01\,\%$ & $0.05\,\%$\\
+  \end{tabular}\\[6pt]
+  {\scriptsize\color{black!60}Stopping rule: run to a fixed number of iterations; converged when $C_{f,\max}$ and $x_R$ no longer change.\par}
+\end{frame}
+
+% A6: the EB-RSM (run D): model, and what was changed from the OpenFOAM tutorial to make it run
+\begin{frame}[t]{EB-RSM (1/2): Why the Wall Needs Its Own Model}
+  \vspace{0.3cm}
+  \footnotesize
+  \setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}%
+  \textbf{1. The problem.} Run D solves one equation per stress $R_{\alpha\beta}=\langle u'_\alpha u'_\beta\rangle$.
+  Production is exact; turbulent transport, dissipation $\varepsilon_{\alpha\beta}$ and the pressure--strain
+  $\phi_{\alpha\beta}$ must be modelled. The wall acts most strongly on $\phi_{\alpha\beta}$, which moves energy between
+  $\langle u'u'\rangle$, $\langle v'v'\rangle$, $\langle w'w'\rangle$.\\[4pt]
+  Its usual model $\phi^{h}_{\alpha\beta}$ (SSG) has two parts:\\[2pt]
+  \hspace*{1.2em}-- slow part (Rotta): returns the turbulence to isotropy;\\
+  \hspace*{1.2em}-- rapid part: reacts to the mean strain.\\[4pt]
+  It is derived away from walls. A wall blocks the wall-normal fluctuations and forces anisotropy,
+  which the slow part would undo.\\[10pt]
+
+  \textbf{2. The idea.} Blend a near-wall model $\phi^{w}$ and $\phi^{h}$ with a weight $\alpha$:
+  \[ \phi_{\alpha\beta}=(1-\alpha^3)\,\phi^{w}_{\alpha\beta}+\alpha^3\,\phi^{h}_{\alpha\beta},
+     \qquad \alpha=0 \text{ at the wall},\quad \alpha\to1 \text{ away from it.} \]
+  Both are computed in every cell and mixed with that cell's $\alpha$; the cube makes $\phi^{w}$ fade quickly away from the wall.
+  \vfill
+  {\tiny\color{black!55}\textcite{manceau2002,manceau2015}; OpenFOAM v2412 \texttt{EBRSM} (the field \texttt{f} is $\alpha$; $\varepsilon_{\alpha\beta}$ is blended the same way), default coefficients.\par}
+  \vspace*{-1.6cm}
+\end{frame}
+
+\begin{frame}[t]{EB-RSM (2/2): Where the Wall Is and What Changes There}
+  \vspace{0.2cm}
+  \footnotesize
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.64\textwidth}
+      \setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}%
+      \textbf{3. Where is the wall?} $\alpha$ comes from an elliptic equation:
+      \[ \alpha-L^2\nabla^2\alpha=1,\qquad \alpha_{\text{wall}}=0,\qquad L\sim\frac{k^{3/2}}{\varepsilon}\ \text{(turbulence length scale).} \]
+      The wall is felt over a distance $\sim L$, as pressure is felt (pressure obeys an elliptic equation too).
+      No wall distance is needed; the wall normal is $n_\alpha=\partial_\alpha\alpha/|\nabla\alpha|$.\\[10pt]
+
+      \textbf{4. What $\phi^{w}$ does} (wall at $y=0$, $n=(0,1,0)$):
+      \[ \phi^{w}_{yy}=-5\,\frac{\varepsilon}{k}\langle v'v'\rangle,\qquad
+         \phi^{w}_{xx}=\phi^{w}_{zz}=+\tfrac52\,\frac{\varepsilon}{k}\langle v'v'\rangle,\qquad
+         \phi^{w}_{xy}=-5\,\frac{\varepsilon}{k}\langle u'v'\rangle \]
+      Near the wall, $\langle v'v'\rangle$ is suppressed and its energy goes to $\langle u'u'\rangle$ and
+      $\langle w'w'\rangle$: the wall-limited anisotropy ($\langle v'v'\rangle\to0$ first at the wall).
+      Away from the wall ($\alpha\to1$), production and $\phi^{h}$ set the anisotropy.
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1cm,y=1cm,font=\scriptsize]
+        % wall
+        \fill[pattern=north east lines,pattern color=black!40] (0,-0.15) rectangle (3.4,0);
+        \draw[line width=0.9pt] (0,0) -- (3.4,0);
+        \node[anchor=north] at (1.7,-0.15) {wall};
+        % alpha axis (horizontal), distance from wall (vertical)
+        \draw[->,black!70] (0.3,0) -- (0.3,3.6) node[above] {distance from wall};
+        \draw[black!40,dashed] (2.9,0) -- (2.9,3.4);
+        \node[black!60,anchor=north] at (2.9,-0.15) {$\alpha=1$};
+        \node[black!60,anchor=north] at (0.3,-0.15) {$0$};
+        \draw[red!70!black,line width=1.1pt] plot[smooth,domain=0:3.3,samples=40] ({0.3+2.6*(1-exp(-1.6*\x))},\x);
+        \node[red!70!black,anchor=east] at (2.25,1.3) {$\alpha$};
+        % regions
+        \draw[decorate,decoration={brace,amplitude=4pt,mirror},black!60] (3.25,0.05) -- (3.25,0.9)
+          node[midway,right=3pt,align=left] {$\phi^{w}$\\ wall};
+        \draw[decorate,decoration={brace,amplitude=4pt,mirror},black!60] (3.25,1.6) -- (3.25,3.3)
+          node[midway,right=3pt,align=left] {$\phi^{h}$\\ free\\ flow};
+        \draw[<->,black!60] (0.05,0.02) -- (0.05,0.65) node[midway,left] {$\sim L$};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vfill
+  {\tiny\color{black!55}\textcite{manceau2002,manceau2015}; OpenFOAM v2412 \texttt{EBRSM} (the field \texttt{f} is $\alpha$; $\varepsilon_{\alpha\beta}$ is blended the same way), default coefficients.\par}
+  \vspace*{-1.6cm}
+\end{frame}
+
+\begin{frame}[t]{EB-RSM: From the Tutorial to Run D}
+  \vspace{0.1cm}
+  \footnotesize
+  \textbf{1. Model:} OpenFOAM v2412 \texttt{EBRSM}, default coefficients \parencite{manceau2015}.\\[3pt]
+  \textbf{2. Numerics and wall conditions:} from the OpenFOAM tutorial \texttt{planeChannel/EBRSM}
+  (schemes, linear solvers, SIMPLEC); mesh, inlet and outlet as in run C.\\[3pt]
+  \textbf{3. Settings changed:}\\[4pt]
+  \renewcommand{\arraystretch}{1.25}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}cc>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{4.3cm}@{}}
+    \textbf{Setting} & \textbf{Tutorial} & \textbf{Run D} & \textbf{Reason} & \textbf{Impact}\\
+    \midrule
+    Relaxation of $R_{\alpha\beta}$ & 0.4 & 0.25
+      & $\phi^{w}$ is treated explicitly: stable only for relaxation below $1/3$
+      & 0.4 diverged after 58 iterations. Convergence only\\ \addlinespace[5pt]
+    \texttt{Cstability} ($\varepsilon$ equation) & 10 & 0
+      & acts as extra under-relaxation of $\varepsilon$ of strength $C/k$: freezes $\varepsilon$ where $k\to0$; cancels at convergence
+      & with 10, turbulence started from rest died and never recovered. Converged result unchanged\\ \addlinespace[5pt]
+    \texttt{relTol} for $p$, $\langle u_\alpha\rangle$ & 0 & 0.05
+      & inner solves stop at a $\times20$ residual reduction instead of $10^{-12}$
+      & $2\times$ faster; $x_R$ unchanged ($\pm0.01$). Cost only\\ \addlinespace[5pt]
+    $p$ reference cell & yes & removed
+      & the tutorial channel has no outlet
+      & none: our outlet fixes $p=0$\\
+  \end{tabular}\\[6pt]
+  Tried and not kept (no effect): \texttt{simpleGradientDiffusion}, \texttt{couplingFactor}, start from the SST solution.\\[4pt]
+  \vfill
+  {\tiny\color{black!55}Each step tested alone for a few thousand iterations; every equation solved at every iteration.\par}
 \end{frame}
 
 \begin{frame}[t]{Mesh Design: Wall-Function Runs (A, B)}
-  \small\vspace{0.3cm}
-  \textbf{Goal:} first cell in the log layer, $30\lesssim y^+\lesssim300$.
+  \small\vspace{0.1cm}
+  \begin{enumerate}\setlength{\itemsep}{1pt}
+    \item \textbf{Goal:} first cell in the log layer, $y^+\gtrsim30$ (where wall functions hold).
+    \item \textbf{Limit:} $C_f\to0$ near reattachment, so $y^+\geq30$ everywhere is impossible.
+    \item \textbf{Choice:} $\Delta y_1=0.2B$: $y^+\approx45$ at the $C_f$ peak, $y^+\geq30$ on ${\sim}60\,\%$ of the bottom wall.
+    \item \textbf{Wall function:} Spalding's law (sublayer to log layer in one formula), not the log law.
+  \end{enumerate}
+  \vspace{4pt}
+  \centering\footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  \textbf{First-cell sensitivity} (run B, SST, medium mesh)\\[3pt]
+  \begin{tabular}{@{}lccccccc@{}}
+    & \multicolumn{3}{c}{\textbf{Standard wall function}} & & \multicolumn{3}{c}{\textbf{Spalding wall function}}\\
+    \cmidrule(lr){2-4}\cmidrule(lr){6-8}
+    \textbf{First cell} & $y^+_{\text{peak}}$ & $C_{f,\max}$ & $x_{\text{peak}}/B$ & & $y^+_{\text{peak}}$ & $C_{f,\max}$ & $x_{\text{peak}}/B$\\
+    \midrule
+    $0.0625B$ & 14 & 0.0121 & 1.61 & & 17 & 0.0182 & 1.48\\
+    $0.125B$  & 25 & 0.0098 & 3.06 & & 30 & 0.0144 & 1.72\\
+    $\mathbf{0.2B}$ (adopted) & 38 & 0.0088 & 3.78 & & \textbf{45} & \textbf{0.0124} & \textbf{1.87}\\
+    \midrule
+    DNS & -- & 0.0275 & 0.87 & & -- & 0.0275 & 0.87\\
+  \end{tabular}\\[4pt]
+  {\scriptsize\color{black!60}%
+    \renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}%
+    \begin{tabular}{@{}>{\bfseries}ll@{}}
+      Thinner cells & raise $C_{f,\max}$, but leave the log layer and turn the run into a wall-resolved one (run C)\\
+      Spalding & better at every first cell: $C_{f,\max}$ $+41\,\%$, peak position error halved; adopted for A and B\\
+      $\boldsymbol{x_R}$ & hardly changes ($14.8$--$15.4B$): set by the shear layer, not the wall treatment\\
+    \end{tabular}\par}
 \end{frame}
 
 \begin{frame}[t]{Mesh Study A: $k$--$\varepsilon$, Wall Functions}
   \centering\vspace{0.3cm}
   \footnotesize
   \renewcommand{\arraystretch}{1.2}
-  Three meshes, each 1.5 times finer than the previous one in $x$ and $y$ (same ratio of largest to smallest cell).\\ Target: $30\lesssim y^+\lesssim300$.\\[6pt]
+  Three meshes, each 1.5 times finer than the previous one in $x$ and in the interior in $y$.\\ First wall cell fixed at $0.2B$ on all three ($y^+\approx45$ at the $C_f$ peak); Spalding wall function.\\[6pt]
   \begin{tabular}{@{}lrcccccr@{}}
     \textbf{Mesh} & \textbf{Cells} & $y^+_{\max}$ & $C_{f,\max}$ & $x_{\text{peak}}/B$ & $x_R/B$ & \textbf{Iter.} & \textbf{Time}\\
     \midrule
-    Coarse & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    Medium & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    Fine   & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    Coarse & 5\,124  & 44.4 & 0.01216 & 1.82 & 9.03 & 5\,000 & 10\,s\\
+    \textbf{Medium} & \textbf{11\,520} & \textbf{44.5} & \textbf{0.01221} & \textbf{1.82} & \textbf{9.12} & \textbf{5\,000} & \textbf{12\,s}\\
+    Fine   & 24\,960 & 44.5 & 0.01223 & 1.82 & 9.06 & 5\,000 & 22\,s\\
     \midrule
-    Extrapolated (Richardson) & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
-    Observed order $p$ & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
-    GCI, adopted & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
+    Extrapolated (Richardson) & -- & -- & 0.01224 & 1.81 & -- & -- & --\\
+    Observed order $p$ & -- & -- & 2.61 & 2.14 & osc. & -- & --\\
+    GCI, medium (adopted) & -- & -- & 0.3\,\% & 0.1\,\% & $\pm0.5\,\%$ & -- & --\\
   \end{tabular}\\
   \vspace{6pt}
-  {\scriptsize\color{black!60}Extrapolated: estimate for an infinitely fine mesh.\quad Observed order $p$: how fast the result converges.\\ GCI: mesh uncertainty of the adopted mesh.\par}
+  {\scriptsize\color{black!60}%
+    \renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}%
+    \begin{tabular}{@{}>{\bfseries}ll@{}}
+      Extrapolated & estimate for an infinitely fine mesh (Richardson)\\
+      Observed order $\boldsymbol{p}$ & how fast the result converges with refinement\\
+      GCI & mesh uncertainty of the adopted (medium) mesh \parencite{celik2008}\\
+      First cell & held fixed, so the wall treatment is the same on all meshes: the GCI measures only discretisation\\
+      $\boldsymbol{x_R}$ & medium slightly above coarse and fine (within $0.1B$): oscillatory; uncertainty = half the spread\\
+    \end{tabular}\par}
+  \runinfo{\machine}
 \end{frame}
 
 \begin{frame}[t]{Mesh Study B: SST, Wall Functions}
   \centering\vspace{0.3cm}
   \footnotesize
   \renewcommand{\arraystretch}{1.2}
-  Three meshes, each 1.5 times finer than the previous one in $x$ and $y$ (same ratio of largest to smallest cell).\\ Target: $30\lesssim y^+\lesssim300$.\\[6pt]
+  Three meshes, each 1.5 times finer than the previous one in $x$ and in the interior in $y$.\\ First wall cell fixed at $0.2B$ on all three ($y^+\approx45$ at the $C_f$ peak); Spalding wall function.\\[6pt]
   \begin{tabular}{@{}lrcccccr@{}}
     \textbf{Mesh} & \textbf{Cells} & $y^+_{\max}$ & $C_{f,\max}$ & $x_{\text{peak}}/B$ & $x_R/B$ & \textbf{Iter.} & \textbf{Time}\\
     \midrule
-    Coarse & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    Medium & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    Fine   & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    Coarse & 5\,124  & 44.8 & 0.01240 & 1.89 & 14.75 & 5\,000 & 10\,s\\
+    \textbf{Medium} & \textbf{11\,520} & \textbf{44.9} & \textbf{0.01243} & \textbf{1.88} & \textbf{14.82} & \textbf{5\,000} & \textbf{14\,s}\\
+    Fine   & 24\,960 & 44.9 & 0.01244 & 1.88 & 14.85 & 5\,000 & 20\,s\\
     \midrule
-    Extrapolated (Richardson) & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
-    Observed order $p$ & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
-    GCI, adopted & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
+    Extrapolated (Richardson) & -- & -- & 0.01245 & 1.88 & 14.87 & -- & --\\
+    Observed order $p$ & -- & -- & 3.00 & 3.44 & 2.20 & -- & --\\
+    GCI, medium (adopted) & -- & -- & 0.1\,\% & 0.2\,\% & 0.4\,\% & -- & --\\
   \end{tabular}\\
   \vspace{6pt}
-  {\scriptsize\color{black!60}Extrapolated: estimate for an infinitely fine mesh.\quad Observed order $p$: how fast the result converges.\\ GCI: mesh uncertainty of the adopted mesh.\par}
+  {\scriptsize\color{black!60}%
+    \renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}%
+    \begin{tabular}{@{}>{\bfseries}ll@{}}
+      Extrapolated & estimate for an infinitely fine mesh (Richardson)\\
+      Observed order $\boldsymbol{p}$ & how fast the result converges with refinement\\
+      GCI & mesh uncertainty of the adopted (medium) mesh \parencite{celik2008}\\
+      First cell & held fixed, so the wall treatment is the same on all meshes: the GCI measures only discretisation\\
+    \end{tabular}\par}
+  \runinfo{\machine}
 \end{frame}
 
 \begin{frame}[t]{Mesh Design: Wall-Resolved Runs (C, D)}
@@ -432,16 +618,24 @@
   \begin{tabular}{@{}lrcccccr@{}}
     \textbf{Mesh} & \textbf{Cells} & $y^+_{\max}$ & $C_{f,\max}$ & $x_{\text{peak}}/B$ & $x_R/B$ & \textbf{Iter.} & \textbf{Time}\\
     \midrule
-    Coarse & 34\,160  & 0.73 & 0.02640 & 0.852 & 15.07 & 530 & 6\,s\\
-    \textbf{Medium} & \textbf{76\,800} & \textbf{0.49} & \textbf{0.02650} & \textbf{0.853} & \textbf{15.36} & \textbf{1150} & \textbf{22\,s}\\
-    Fine   & 172\,800 & 0.33 & 0.02657 & 0.854 & 15.10 & 2216 & 118\,s\\
+    Coarse & 34\,160  & 0.73 & 0.02640 & 0.852 & 15.07 & 5\,000 & 24\,s\\
+    \textbf{Medium} & \textbf{76\,800} & \textbf{0.49} & \textbf{0.02650} & \textbf{0.853} & \textbf{15.07} & \textbf{5\,000} & \textbf{67\,s}\\
+    Fine   & 172\,800 & 0.33 & 0.02656 & 0.854 & 15.05 & 5\,000 & 204\,s\\
     \midrule
-    Extrapolated (Richardson) & -- & -- & 0.02671 & 0.856 & -- & -- & --\\
-    Observed order $p$ & -- & -- & 0.93 & 0.85 & osc. & -- & --\\
-    GCI, medium (adopted) & -- & -- & 1.0\,\% & 0.3\,\% & $\pm1\,\%$ & -- & --\\
+    Extrapolated (Richardson) & -- & -- & 0.02671 & 0.854 & -- & -- & --\\
+    Observed order $p$ & -- & -- & 0.90 & 1.19 & osc. & -- & --\\
+    GCI, medium (adopted) & -- & -- & 1.0\,\% & 0.2\,\% & $\pm0.1\,\%$ & -- & --\\
   \end{tabular}\\
   \vspace{6pt}
-  {\scriptsize\color{black!60}Extrapolated: estimate for an infinitely fine mesh.\quad Observed order $p$: how fast the result converges.\\ GCI: mesh uncertainty of the adopted mesh. $x_R$ converges oscillatorily (medium above coarse and fine):\\ no Richardson extrapolation; uncertainty = half the spread of the three meshes \parencite{celik2008}.\par}
+  {\scriptsize\color{black!60}%
+    \renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}%
+    \begin{tabular}{@{}>{\bfseries}ll@{}}
+      Extrapolated & estimate for an infinitely fine mesh (Richardson)\\
+      Observed order $\boldsymbol{p}$ & how fast the result converges with refinement\\
+      GCI & mesh uncertainty of the adopted (medium) mesh \parencite{celik2008}\\
+      $\boldsymbol{x_R}$ & medium slightly above coarse and fine (all within $0.03B$): oscillatory, no extrapolation;\\
+            & uncertainty = half the spread of the three meshes\\
+    \end{tabular}\par}
   \runinfo{\machine}
 \end{frame}
 
@@ -453,16 +647,27 @@
   \begin{tabular}{@{}lrcccccr@{}}
     \textbf{Mesh} & \textbf{Cells} & $y^+_{\max}$ & $C_{f,\max}$ & $x_{\text{peak}}/B$ & $x_R/B$ & \textbf{Iter.} & \textbf{Time}\\
     \midrule
-    Coarse & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    Medium & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
-    Fine   & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?}\\
+    Coarse & 34\,160  & 0.75 & 0.02803 & 0.855 & 11.78 & 20\,000 & 237\,s\\
+    \textbf{Medium} & \textbf{76\,800} & \textbf{0.51} & \textbf{0.02809} & \textbf{0.854} & \textbf{11.84} & \textbf{20\,000} & \textbf{657\,s}\\
+    Fine   & 172\,800 & 0.34 & 0.02811 & 0.852 & 11.60 & 30\,000 & 2895\,s\\
     \midrule
-    Extrapolated (Richardson) & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
-    Observed order $p$ & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
-    GCI, adopted & -- & -- & {\color{red!70!black}?} & {\color{red!70!black}?} & {\color{red!70!black}?} & -- & --\\
+    Extrapolated (Richardson) & -- & -- & 0.02814 & 0.846 & -- & -- & --\\
+    Observed order $p$ & -- & -- & 1.84 & 0.60 & osc. & -- & --\\
+    GCI, medium (adopted) & -- & -- & 0.2\,\% & 0.7\,\% & $\pm1\,\%$ & -- & --\\
   \end{tabular}\\
   \vspace{6pt}
-  {\scriptsize\color{black!60}Extrapolated: estimate for an infinitely fine mesh.\quad Observed order $p$: how fast the result converges.\\ GCI: mesh uncertainty of the adopted mesh.\par}
+  {\scriptsize\color{black!60}%
+    \renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}%
+    \begin{tabular}{@{}>{\bfseries}ll@{}}
+      Extrapolated & estimate for an infinitely fine mesh (Richardson)\\
+      Observed order $\boldsymbol{p}$ & how fast the result converges with refinement\\
+      GCI & mesh uncertainty of the adopted (medium) mesh \parencite{celik2008}\\
+      $\boldsymbol{x_R}$ & converges oscillatorily (medium above coarse and fine): no extrapolation;\\
+            & uncertainty = half the spread of the three meshes\\
+      Start & same uniform field on all meshes; the fine mesh needs more iterations\\
+            & ($x_R$ still rising slowly at 30\,000)\\
+    \end{tabular}\par}
+  \runinfo{\machine}
 \end{frame}
 
 \end{document}
