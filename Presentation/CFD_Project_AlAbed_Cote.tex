@@ -212,6 +212,26 @@
   Time: wall-clock on 8 cores (Intel i9-12900K). DNS: \textcite{duponcheel2021}; $x_R$ from the paper text.\par}
 \end{frame}
 
+\begin{frame}[t]{Results: Instantaneous vs.\ Mean Flow}
+  \centering\scriptsize\vspace{0.25cm}
+  % Panel widths are set so the plot frames (x = -8.18..8.18) line up with the DNS panels (0.612).
+  % The RANS vorticity panel has a wider colour bar, hence the small shift.
+  % Panels shifted left by 0.08\textwidth (the -0.16 below) to make room for the labels.
+  % Labels: one column to the right of the panels (\panellabel{gap from panel edge}{raise}{name}{quantity});
+  % raise puts each label on the centre line of its plot.
+  \hspace*{-0.16\textwidth}\includegraphics[width=0.612\textwidth]{figures/literature/duponcheel2021_fig9_instantaneous_umag.png}%
+  \panellabel{0.039\textwidth}{0.79cm}{\textbf{DNS}, one instant:}{$|\mathbf{u}|/U_b$}\\[3pt]
+  \hspace*{-0.16\textwidth}\includegraphics[width=0.6035\textwidth]{figures/results/D_RSM_WR_Umag_mean.png}%
+  \panellabel{0.04325\textwidth}{0.625cm}{\textbf{EB-RSM}, mean:}{$|\langle\mathbf{u}\rangle|/U_b$}\\[10pt]
+  \hspace*{-0.16\textwidth}\includegraphics[width=0.612\textwidth]{figures/literature/duponcheel2021_fig9_instantaneous_vorticity.png}%
+  \panellabel{0.039\textwidth}{0.79cm}{\textbf{DNS}, one instant:}{$\omega_z B/U_b$}\\[3pt]
+  \hspace*{-0.1535\textwidth}\includegraphics[width=0.6107\textwidth]{figures/results/D_RSM_WR_vorticity_mean.png}%
+  \panellabel{0.0364\textwidth}{0.64cm}{\textbf{EB-RSM}, mean:}{$\langle\omega_z\rangle B/U_b$}\\
+  \vspace{0.35cm}
+  % centred under the plots (their centre is 0.0994\textwidth left of the slide centre)
+  \hspace*{-0.1988\textwidth}{\tiny\color{black!55}DNS: \textcite{duponcheel2021}. EB-RSM: run D.}\par
+\end{frame}
+
 \begin{frame}[t]{Results: Skin Friction Along the Wall}
   \centering\vspace{0.3cm}
   \includegraphics[width=0.92\textwidth]{\results/Cf_wall.pdf}\\[2pt]
@@ -238,26 +258,6 @@
     \end{column}
   \end{columns}
 
-\end{frame}
-
-\begin{frame}[t]{Results: Instantaneous vs.\ Mean Flow}
-  \centering\scriptsize\vspace{0.25cm}
-  % Panel widths are set so the plot frames (x = -8.18..8.18) line up with the DNS panels (0.612).
-  % The RANS vorticity panel has a wider colour bar, hence the small shift.
-  % Panels shifted left by 0.08\textwidth (the -0.16 below) to make room for the labels.
-  % Labels: one column to the right of the panels (\panellabel{gap from panel edge}{raise}{name}{quantity});
-  % raise puts each label on the centre line of its plot.
-  \hspace*{-0.16\textwidth}\includegraphics[width=0.612\textwidth]{figures/literature/duponcheel2021_fig9_instantaneous_umag.png}%
-  \panellabel{0.039\textwidth}{0.79cm}{\textbf{DNS}, one instant:}{$|\mathbf{u}|/U_b$}\\[3pt]
-  \hspace*{-0.16\textwidth}\includegraphics[width=0.6035\textwidth]{figures/results/D_RSM_WR_Umag_mean.png}%
-  \panellabel{0.04325\textwidth}{0.625cm}{\textbf{EB-RSM}, mean:}{$|\langle\mathbf{u}\rangle|/U_b$}\\[10pt]
-  \hspace*{-0.16\textwidth}\includegraphics[width=0.612\textwidth]{figures/literature/duponcheel2021_fig9_instantaneous_vorticity.png}%
-  \panellabel{0.039\textwidth}{0.79cm}{\textbf{DNS}, one instant:}{$\omega_z B/U_b$}\\[3pt]
-  \hspace*{-0.1535\textwidth}\includegraphics[width=0.6107\textwidth]{figures/results/D_RSM_WR_vorticity_mean.png}%
-  \panellabel{0.0364\textwidth}{0.64cm}{\textbf{EB-RSM}, mean:}{$\langle\omega_z\rangle B/U_b$}\\
-  \vspace{0.35cm}
-  % centred under the plots (their centre is 0.0994\textwidth left of the slide centre)
-  \hspace*{-0.1988\textwidth}{\tiny\color{black!55}DNS: \textcite{duponcheel2021}. EB-RSM: run D.}\par
 \end{frame}
 
 \begin{frame}[t]{Conclusions}
