@@ -1,9 +1,8 @@
 # Mesh-independence study
 
-**Status: Completed project studies.** Coarse, medium, and fine setups and
-sampled inputs are included for cases A–D. Run `GCI.py` to regenerate the
-mesh summaries and uncertainty tables; generated tables are excluded from
-the shared repository.
+**Repository contents:** coarse, medium, and fine setups and `GCI.py` are
+included for cases A–D. Run the cases and copy their samples and run log before
+calculating the mesh summaries and uncertainty tables.
 
 This folder compares coarse, medium, and fine meshes for each model. It extracts
 quantities of interest and estimates discretization uncertainty using the Grid

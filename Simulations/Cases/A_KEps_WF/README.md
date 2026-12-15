@@ -7,14 +7,13 @@ continuous wall law (`nutUSpaldingWallFunction`) on both walls.
 ## Run
 
 1. Load OpenFOAM v2412 and MPI.
-2. Adjust `NP` and CPU binding in `Allrun` for your computer and match
-   `numberOfSubdomains` in `system/decomposeParDict`. See the parent Cases
-   README for a portable MPI launch example.
+2. Choose a suitable core count; `Allrun` uses its argument for MPI and
+   updates `system/decomposeParDict` automatically.
 3. From the repository root:
 
    ```bash
    cd Simulations/Cases/A_KEps_WF
-   bash Allrun
+   bash Allrun 4
    ```
 
 `0/` contains initial fields and boundary conditions, `constant/` contains

@@ -1,0 +1,12 @@
+# LaTeX build files (rebuild with: latexmk -pdf mech501report.tex)
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+# Python cache
+__pycache__/
+
+# Intermediate report PDF; retain only the named final PDF in the package.
+/mech501report.pdf

@@ -1,11 +1,11 @@
 # Convergence histories
 
-**Status: Included project workflow.** Convergence inputs and plots for cases
-B, C, and D are provided. Supply the same input structure to plot another case.
+**Repository contents:** the plotting script is included without simulation
+histories or generated plots. Copy the histories from your own run as below.
 
 This folder plots solver residuals and monitored flow quantities against
 iteration, so convergence can be assessed using both residuals and physical
-results. The current examples contain Case B, C, and D data.
+results. The command below uses Case D as an example.
 
 ## 1. Copy the input data
 

@@ -14,14 +14,13 @@ y-plus distribution and mesh sensitivity when interpreting the solution.
 ## Run
 
 1. Load OpenFOAM v2412 and MPI (`of2412` on the original workstation).
-2. Adjust `NP` and CPU binding in `Allrun` for your computer and match
-   `numberOfSubdomains` in `system/decomposeParDict`. See the parent Cases
-   README for the portable MPI launch example.
+2. Choose a suitable core count; `Allrun` uses its argument for MPI and
+   updates `system/decomposeParDict` automatically.
 3. From the repository root:
 
    ```bash
    cd Simulations/Cases/B_SST_WF
-   bash Allrun
+   bash Allrun 4
    ```
 
 `0/` contains initial fields and boundary conditions; `constant/` contains

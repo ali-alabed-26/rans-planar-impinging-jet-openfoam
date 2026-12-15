@@ -25,22 +25,14 @@ See each case's settings and README, where provided, before running.
 1. Load OpenFOAM **v2412** and ensure MPI is available. On the original
    workstation, `of2412` loads the environment; this shortcut may differ on
    another computer.
-2. Open `C_SST_WR/Allrun` and adjust the parallel settings for your machine:
-   - `NP` is the number of MPI processes, currently 8.
-   - Set `numberOfSubdomains` in `system/decomposeParDict` to the same number.
-   - `CPUS` and the `mpirun` binding options target the original i9-12900K.
-     Adjust them, or replace the launch line with the portable form below,
-     keeping its final `&` so the live-monitoring code can run:
-
-   ```bash
-   mpirun -np "$NP" simpleFoam -parallel < /dev/null > log.simpleFoam 2>&1 &
-   ```
+2. Choose a suitable number of MPI processes for your computer. Pass it to
+   `Allrun`; the script updates `numberOfSubdomains` automatically.
 
 3. From the repository root, run:
 
    ```bash
    cd Simulations/Cases/C_SST_WR
-   bash Allrun
+   bash Allrun 4
    ```
 
 The required mapped inlet profiles are included under `constant/boundaryData/`.

@@ -1,15 +1,20 @@
-
 #!/bin/bash
-# Run this case on the 8 P-cores and log the cost.
-# Usage (OpenFOAM loaded with of2412):  ./Allrun
-cd "${0%/*}" || exit 1
+# Run with a chosen number of MPI processes (default: 8).
+# Usage (OpenFOAM v2412 loaded): bash Allrun [number-of-cores]
+cd "$(dirname "$0")" || exit 1
 
-NP=8                                # cores (one per P-core)
-CPUS=0,2,4,6,8,10,12,14             # P-cores on the i9-12900K
+NP=${1:-8}
+if [ "$#" -gt 1 ] || ! [[ "$NP" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Usage: bash Allrun [positive-number-of-cores]" >&2
+    exit 2
+fi
 RUNLOG=../../run_log.csv            # Simulations/run_log.csv
 
 command -v simpleFoam >/dev/null || { echo "OpenFOAM not loaded: run of2412"; exit 1; }
 echo "== $(basename "$PWD")"
+
+# Match the decomposition to the requested MPI process count.
+foamDictionary system/decomposeParDict -entry numberOfSubdomains -set "$NP" > log.decomposeSettings 2>&1 || exit 1
 
 echo "-> mesh";        blockMesh           > log.blockMesh      2>&1
 echo "-> check mesh";  checkMesh           > log.checkMesh      2>&1
@@ -18,7 +23,7 @@ echo "-> split into $NP"; decomposePar -force > log.decomposePar 2>&1
 
 echo "-> simpleFoam"
 start=$(date +%s)
-mpirun -np $NP --cpu-set $CPUS --use-hwthread-cpus --bind-to hwthread simpleFoam -parallel < /dev/null > log.simpleFoam 2>&1 &
+mpirun -np "$NP" simpleFoam -parallel < /dev/null > log.simpleFoam 2>&1 &
 pid=$!
 first=1
 CF=postProcessing/CfMax/0/fieldMinMax.dat
@@ -61,7 +66,7 @@ iters=$(grep -c "^Time =" log.simpleFoam)
 model=$(awk '/RASModel/{gsub(";","");print $2}' constant/turbulenceProperties)
 cfx=$(tail -n 1 $CF | tr -d '()' | awk '{m=(NF>10)?8:7; x=$(m+1); if(x<0)x=-x; printf "%.5f,%.3f", 2*$m, x}')
 [ -f $RUNLOG ] || echo "date,case,model,cells,cores,iterations,wall_s,cpu,Cf_max,x_peak" > $RUNLOG
-echo "$(date '+%F %T'),$(basename "$PWD"),$model,$cells,$NP,$iters,$((end-start)),i9-12900K,$cfx" >> $RUNLOG
+echo "$(date '+%F %T'),$(basename "$PWD"),$model,$cells,$NP,$iters,$((end-start)),${HOSTNAME:-unknown},$cfx" >> $RUNLOG
 
 grep -q "converged" log.simpleFoam && echo "   converged (residual targets met)" || echo "   stopped at endTime (not converged)"
 echo "== done: $iters iterations in $((end-start)) s on $NP cores, Cf,max,x/B = $cfx  [DNS 0.02750,0.870]"

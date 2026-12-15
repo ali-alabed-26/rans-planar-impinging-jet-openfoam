@@ -1,7 +1,7 @@
 # Post-processing
 
-**Status: Completed project workflow.** Inputs, extracted comparisons, and
-figures for cases A–D are included. Rerun the workflow when input data change.
+**Repository contents:** scripts and DNS reference inputs are included.
+Generate and copy simulation samples before extracting and plotting RANS results.
 
 This folder extracts the available simulation results and DNS reference data
 into a common format, then plots them together for comparison.

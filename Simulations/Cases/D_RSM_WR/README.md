@@ -15,14 +15,13 @@ uses `Cstability 0`; the experiments behind this choice are in `RSM_LOG.md`.
 ## Run
 
 1. Load OpenFOAM v2412 and MPI (`of2412` on the original workstation).
-2. Adjust `NP` and CPU binding in `Allrun` for your computer, and match
-   `numberOfSubdomains` in `system/decomposeParDict`. See the parent Cases
-   README for the portable MPI launch example.
+2. Choose a suitable core count; `Allrun` uses its argument for MPI and
+   updates `system/decomposeParDict` automatically.
 3. From the repository root:
 
    ```bash
    cd Simulations/Cases/D_RSM_WR
-   bash Allrun
+   bash Allrun 4
    ```
 
 The configured end iteration is 20000. Check the logs and monitored quantities

@@ -3,12 +3,12 @@
 **Status: Completed comparison setup.** Uses OpenFOAM v2412 `simpleFoam` with
 `kOmegaSST` and a wall-resolved mesh.
 
-Load OpenFOAM and MPI, adjust `NP` and CPU binding in `Allrun` for your machine,
-and match `numberOfSubdomains` in `system/decomposeParDict`. From the repository root:
+Load OpenFOAM and MPI. Choose a core count and pass it to `Allrun`; the script
+updates `system/decomposeParDict` automatically. From the repository root:
 
 ```bash
 cd Simulations/Cases/C_SST_WR
-bash Allrun
+bash Allrun 4
 ```
 
 `0/`, `constant/`, and `system/` contain initial fields, required inlet data,
