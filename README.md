@@ -1,6 +1,6 @@
 # RANS of a Confined Planar Impinging Jet in OpenFOAM
 
-**Ali Al Abed** · MECH 600 Computational Turbulence, McGill University, Fall 2026
+**Ali I. Al Abed** · MECH 600 Computational Turbulence, McGill University, Fall 2026
 
 ![Graphical abstract: case, models, verification, validation against DNS, and recommendation](docs/graphical_abstract.png)
 
