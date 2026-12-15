@@ -1,6 +1,7 @@
 # Post-processing
 
-**Repository contents:** scripts and DNS reference inputs are included.
+**Repository contents:** scripts only. The DNS reference inputs are downloaded
+separately (root README, *Getting the DNS data*).
 Generate and copy simulation samples before extracting and plotting RANS results.
 
 This folder extracts the available simulation results and DNS reference data
@@ -33,9 +34,9 @@ Copy both folders from the same run and time. Repeat for each case you want
 to compare. The extractor finds the case folders automatically and selects
 the latest time available in each sampling folder.
 
-The DNS reference inputs belong in `Data/DNS/`; the two required files are
-already provided in the working folder. Keep them there when copying this
-workflow elsewhere.
+The DNS reference inputs belong in `Data/DNS/`: copy `Velocity_profiles.txt`
+and `Wall_flux_Pr1.txt` there from the downloaded database (root README,
+*Getting the DNS data*).
 
 ## 2. Extract the results
 

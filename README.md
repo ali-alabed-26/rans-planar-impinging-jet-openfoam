@@ -50,7 +50,6 @@ read as evidence for this configuration rather than a general recommendation.
 | `Simulations/Mesh_Independence_Study/` | Three refinement levels per model and GCI analysis. |
 | `Simulations/Post_Processing/` | DNS/RANS extraction, comparison plots, and ParaView settings. |
 | `Simulations/Scripts/` | Inlet-profile generation and convergence plots. |
-| `Data/Duponcheel/` | Reference DNS database with source attribution. |
 | `Documents/Report/` | Final report (PDF). |
 | `docs/` | Graphical abstract image used in this README. |
 
@@ -64,6 +63,30 @@ the workflow below.
 Load **OpenFOAM v2412** and its MPI environment. For analysis, use Python 3,
 NumPy 2.0 or newer, and Matplotlib (`requirements.txt`). ParaView is needed
 for field visualization.
+
+## Getting the DNS data
+
+The reference DNS is not stored here. Download
+`DNS_planar_impinging_jet_2018-06-20.tar.gz` from the
+[UCLouvain Dataverse](https://doi.org/10.14428/DVN/YXOGEC) (M. Duponcheel, CC BY-SA) and extract it.
+From its `jet_turbulent_Re5700_AR2/` folder, copy:
+
+- `Velocity_profiles.txt` and `Wall_flux_Pr1.txt` into
+  `Simulations/Post_Processing/Data/DNS/`, for the DNS comparison plots;
+- `Channel_profiles.txt` into `Simulations/Scripts/Inlet_Profiles/`, only if
+  you want to regenerate the inlet profiles.
+
+```bash
+tar -xzf DNS_planar_impinging_jet_2018-06-20.tar.gz
+D=database_2018-06-20/jet_turbulent_Re5700_AR2
+mkdir -p Simulations/Post_Processing/Data/DNS
+cp $D/Velocity_profiles.txt $D/Wall_flux_Pr1.txt Simulations/Post_Processing/Data/DNS/
+cp $D/Channel_profiles.txt Simulations/Scripts/Inlet_Profiles/
+```
+
+Adjust `D` to wherever the archive extracts. The cases run without the
+download, because the inlet profiles derived from the DNS are already in each
+case's `constant/boundaryData/`.
 
 ## Example: run Case C and compare it with DNS
 
@@ -110,8 +133,8 @@ python3 Plot_results.py
 cd ../..
 ```
 
-The DNS input files are included under `Data/DNS/` in the post-processing
-folder. The extractors produce `Output/<case>/` CSV files; the plotter produces
+The DNS inputs must first be copied into `Data/DNS/` (see
+[Getting the DNS data](#getting-the-dns-data)). The extractors produce `Output/<case>/` CSV files; the plotter produces
 comparison PDFs and `point_quantities.txt` in `Figures/`. No RANS results can
 be extracted before case samples have been generated and copied.
 
@@ -152,7 +175,8 @@ versions; only `Allrun` launch settings were adapted for the core-count argument
 - M. Duponcheel, Y. Bartosiewicz, *Direct numerical simulation of turbulent heat
   transfer at low Prandtl numbers in planar impinging jets*, Int. J. Heat Mass
   Transfer 173 (2021) 121179. [doi:10.1016/j.ijheatmasstransfer.2021.121179](https://doi.org/10.1016/j.ijheatmasstransfer.2021.121179)
-  The DNS database in `Data/Duponcheel/` is theirs; its file headers keep the attribution.
+- M. Duponcheel, *DNS of low-Prandtl turbulent heat transfer in planar impinging
+  jets* (dataset), Université catholique de Louvain. [doi:10.14428/DVN/YXOGEC](https://doi.org/10.14428/DVN/YXOGEC)
 - M. Lee, R. D. Moser, *Direct numerical simulation of turbulent channel flow up
   to Re_τ ≈ 5200*, J. Fluid Mech. 774 (2015) 395–415. [doi:10.1017/jfm.2015.268](https://doi.org/10.1017/jfm.2015.268)
   Used for the inlet dissipation profile.

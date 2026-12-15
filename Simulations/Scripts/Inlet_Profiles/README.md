@@ -10,7 +10,8 @@ the inlet slit instead of prescribing uniform inlet values.
 Keep these two files beside the script:
 
 - `Channel_profiles.txt`: Duponcheel–Bartosiewicz / channel DNS,
-  providing velocity, kinetic energy, and Reynolds stresses.
+  providing velocity, kinetic energy, and Reynolds stresses. Not stored here;
+  copy it from the downloaded database (root README, *Getting the DNS data*).
 - `LM_Channel_0180_RSTE_k_prof.dat`: Lee & Moser (2015) channel DNS,
   providing dissipation. This is interpolated onto the first dataset's
   wall-coordinate locations to obtain `epsilon`.

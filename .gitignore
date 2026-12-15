@@ -13,7 +13,6 @@ __pycache__/
 *.out
 *.synctex.gz
 Simulations/Post_Processing/Data/*/
-!Simulations/Post_Processing/Data/DNS/
 Simulations/Post_Processing/Output/
 Simulations/Post_Processing/Figures/
 Simulations/Scripts/Convergence/Data/
@@ -22,3 +21,7 @@ Simulations/Mesh_Independence_Study/Data/
 Simulations/Mesh_Independence_Study/Output/
 Simulations/run_log.csv
 Simulations/Mesh_Independence_Study/run_log.csv
+# Downloaded DNS database (see README)
+database_2018-06-20/
+*.tar.gz
+Simulations/Scripts/Inlet_Profiles/Channel_profiles.txt
