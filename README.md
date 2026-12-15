@@ -51,21 +51,19 @@ read as evidence for this configuration rather than a general recommendation.
 | `Simulations/Post_Processing/` | DNS/RANS extraction, comparison plots, and ParaView settings. |
 | `Simulations/Scripts/` | Inlet-profile generation and convergence plots. |
 | `Data/Duponcheel/` | Reference DNS database with source attribution. |
-| `Documents/Report/` | Final PDF, LaTeX source, required report figures, and figure scripts. |
+| `Documents/Report/` | Final report (PDF). |
 | `docs/` | Graphical abstract image used in this README. |
 
 Required initial fields and mapped inlet data are already in the cases.
 Computed time directories, processor folders, generated meshes, logs, sampled
 RANS results, extracted CSVs, and analysis plots must be produced by running
-the workflow below. The figures packaged with the report are document assets,
-so its PDF can be rebuilt without rerunning CFD.
+the workflow below.
 
 ## Requirements
 
 Load **OpenFOAM v2412** and its MPI environment. For analysis, use Python 3,
 NumPy 2.0 or newer, and Matplotlib (`requirements.txt`). ParaView is needed
-for field visualization. Rebuilding the report requires LaTeX and `latexmk`,
-including the `dblfloatfix` package.
+for field visualization.
 
 ## Example: run Case C and compare it with DNS
 
@@ -144,8 +142,7 @@ by their `Allrun` scripts. `Output/` receives the mesh summaries and GCI tables.
 - **Inlet profiles:** required inputs are already provided. To regenerate them,
   follow `Simulations/Scripts/Inlet_Profiles/README.md`.
 - **ParaView:** remap the state file's saved paths to your generated Case D fields.
-- **Report:** `Documents/Report/CFD_Project_Report_AlAbed_Cote.pdf` is the final
-  report. Its README explains how to rebuild it and regenerate report-size figures.
+- **Report:** `Documents/Report/CFD_Project_Report_AlAbed_Cote.pdf` is the final report.
 
 Folder READMEs give further details. Analysis scripts are the original tested
 versions; only `Allrun` launch settings were adapted for the core-count argument.
