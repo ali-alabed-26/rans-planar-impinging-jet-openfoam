@@ -57,6 +57,7 @@ read as evidence for this configuration rather than a general recommendation.
 | `Simulations/Scripts/` | Inlet-profile generation and convergence plots. |
 | `Documents/Report/` | Final report (PDF). |
 | `docs/` | Graphical abstract image used in this README. |
+| `LICENSE` | MIT License for the code and case setups. |
 
 Required initial fields and mapped inlet data are already in the cases.
 Computed time directories, processor folders, generated meshes, logs, sampled
@@ -187,3 +188,11 @@ versions; only `Allrun` launch settings were adapted for the core-count argument
   Used for the inlet dissipation profile.
 
 The remaining model and method references are listed in the report.
+
+## License
+
+The case setups and scripts are under the [MIT License](LICENSE): you may reuse
+and adapt them with credit. The report PDF and graphical abstract are shared to
+be read and cited, not covered by that license. Third-party data keep their own
+terms: the Lee & Moser profile file comes from their public channel database,
+and the DNS of Duponcheel & Bartosiewicz is CC BY-SA (see References).
