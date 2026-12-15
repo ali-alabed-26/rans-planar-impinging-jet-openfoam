@@ -23,6 +23,11 @@ under the top wall, which makes it a hard test for turbulence models.
   impingement is new and accelerating, not the settled layer they assume.
 - **Reattachment length:** SST overshoots by about 50 % with either wall treatment;
   the RSM brings this down to +18 %, at about ten times the cost.
+- **k–ε's close reattachment (−9 %) is partly fortuitous:** at impingement it
+  produces much more turbulent energy than SST (the stagnation-point anomaly),
+  and nothing caps its mixing, so the turbulence builds up early and shortens the
+  recirculation. With wall functions it still misses the peak wall shear by more
+  than half: one good number can hide a wrong model.
 - **Why:** the models are calibrated on equilibrium turbulence. Near impingement
   the DNS mixes more per unit of turbulent energy, so with less mixing the
   turbulence builds up late, the wall jet stays fast and the recirculation grows long.
