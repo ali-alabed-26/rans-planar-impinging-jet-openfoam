@@ -2,6 +2,8 @@
 
 **Ali Al Abed** · MECH 600 Computational Turbulence, McGill University, Fall 2026
 
+![Graphical abstract: case, models, verification, validation against DNS, and recommendation](docs/graphical_abstract.png)
+
 Four RANS models are compared against DNS for a confined planar slot jet
 impinging on a wall (Re_B = 5700, H/B = 2; DNS of Duponcheel & Bartosiewicz,
 2021). The flow combines a stagnation point, a wall jet and a recirculation
@@ -25,12 +27,20 @@ under the top wall, which makes it a hard test for turbulence models.
   the DNS mixes more per unit of turbulent energy, so with less mixing the
   turbulence builds up late, the wall jet stays fast and the recirculation grows long.
 
-The full analysis is in the [report](Documents/Report/CFD_Project_Report_AlAbed_Cote.pdf)
-and the [presentation](Documents/Presentation/CFD_Project_AlAbed_Cote.pdf).
+The full analysis is in the [report](Documents/Report/CFD_Project_Report_AlAbed_Cote.pdf).
 
 This repository holds the OpenFOAM v2412 setups and scripts needed to run the
 four cases, repeat the mesh studies, and process the results. Simulation
 results are not stored; they are regenerated with the workflow below.
+
+## Scope and limitations
+
+This is a course project, not a peer-reviewed study. The results hold for the
+case simulated: 2-D steady RANS of one confined planar jet at one Reynolds
+number (Re_B = 5700) and one nozzle-to-plate distance (H/B = 2), validated
+against a single DNS. Other Reynolds numbers, geometries, 3-D or unsteady
+effects, and heat transfer were not tested, so the model ranking should be
+read as evidence for this configuration rather than a general recommendation.
 
 ## What is here
 
@@ -42,7 +52,7 @@ results are not stored; they are regenerated with the workflow below.
 | `Simulations/Scripts/` | Inlet-profile generation and convergence plots. |
 | `Data/Duponcheel/` | Reference DNS database with source attribution. |
 | `Documents/Report/` | Final PDF, LaTeX source, required report figures, and figure scripts. |
-| `Documents/Presentation/` | Final presentation PDF. |
+| `docs/` | Graphical abstract image used in this README. |
 
 Required initial fields and mapped inlet data are already in the cases.
 Computed time directories, processor folders, generated meshes, logs, sampled
@@ -136,7 +146,6 @@ by their `Allrun` scripts. `Output/` receives the mesh summaries and GCI tables.
 - **ParaView:** remap the state file's saved paths to your generated Case D fields.
 - **Report:** `Documents/Report/CFD_Project_Report_AlAbed_Cote.pdf` is the final
   report. Its README explains how to rebuild it and regenerate report-size figures.
-- **Presentation:** `Documents/Presentation/CFD_Project_AlAbed_Cote.pdf`.
 
 Folder READMEs give further details. Analysis scripts are the original tested
 versions; only `Allrun` launch settings were adapted for the core-count argument.
